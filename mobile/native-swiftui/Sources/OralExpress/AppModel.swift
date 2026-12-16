@@ -596,9 +596,9 @@ final class AppModel: ObservableObject {
         #endif
         guard Keys.hasSupabase, NetworkMonitor.shared.isOnline else { return }
         guard !state.users.isEmpty else { return }
-        // 启动时 finishBoot 与 scenePhase=.active 会同时触发，3 秒内只做一次
+        // 启动时 finishBoot 与 scenePhase=.active 会同时触发；回到前台也不宜频繁打网络
         let now = CFAbsoluteTimeGetCurrent()
-        if now - lastSyncStartedAt < 3 { return }
+        if now - lastSyncStartedAt < 15 { return }
         lastSyncStartedAt = now
         await enqueueSync { await self.performCloudSync() }
     }
@@ -611,7 +611,8 @@ final class AppModel: ObservableObject {
         guard let current = currentUser else { return }
         let names = [current.name]
 
-        // 第一步：只取 updated_at（响应极小），据此判断哪些用户需要拉取完整 state。
+        // 只取 updated_at（响应约 100 字节、一次往返）。实测这条链路上传 30KB state
+        // 比多一次往返更慢（TCP 慢启动 + 高 RTT），所以保持「小请求探测 + 按需拉全量」。
         guard let stamps = await CloudService.shared.pullStamps(names: names) else {
             BootTrace.mark("云端同步失败（网络不可达）")
             return
