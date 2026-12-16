@@ -142,17 +142,23 @@ final class CloudService {
         return stamps
     }
 
+    /// 批量拉取结果：ok=false 表示请求失败（不能用「空结果」判断云端无数据）
+    struct PullStatesResult {
+        var users: [String: User] = [:]
+        var ok: Bool = false
+    }
+
     /// 一次请求拉取多个用户的完整 state（仅对 stamps 变化的用户调用）。
-    func pullStates(names: [String]) async -> [String: User] {
+    func pullStates(names: [String]) async -> PullStatesResult {
         guard let tableURL, var components = URLComponents(url: tableURL, resolvingAgainstBaseURL: false) else {
-            return [:]
+            return PullStatesResult()
         }
-        guard let list = Self.inList(names) else { return [:] }
+        guard let list = Self.inList(names) else { return PullStatesResult(users: [:], ok: true) }
         components.queryItems = [
             URLQueryItem(name: "select", value: "user_name,state,updated_at"),
             URLQueryItem(name: "user_name", value: "in.(\(list))")
         ]
-        guard let url = components.url else { return [:] }
+        guard let url = components.url else { return PullStatesResult() }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.timeoutInterval = 8
@@ -160,9 +166,11 @@ final class CloudService {
 
         guard let (data, response) = try? await session.data(for: request),
               let http = response as? HTTPURLResponse,
-              (200..<300).contains(http.statusCode) else { return [:] }
-        guard let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else { return [:] }
-        var result: [String: User] = [:]
+              (200..<300).contains(http.statusCode) else { return PullStatesResult() }
+        guard let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else {
+            return PullStatesResult()
+        }
+        var result: PullStatesResult = PullStatesResult(users: [:], ok: true)
         for row in rows {
             guard let name = row["user_name"] as? String,
                   let state = row["state"],
@@ -170,9 +178,36 @@ final class CloudService {
                   var user = try? JSONDecoder().decode(User.self, from: stateData) else { continue }
             user = user.normalized()
             user.updatedAt = row["updated_at"] as? String ?? user.updatedAt
-            result[name] = user
+            result.users[name] = user
         }
         return result
+    }
+
+    // MARK: - 时间比较（云端返回 +00:00，本地写 Z，必须按 Date 比而不是字符串）
+
+    private static let isoWithFraction: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+
+    private static let isoPlain: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+
+    static func timestampDate(_ text: String) -> Date? {
+        if text.isEmpty { return nil }
+        if let d = isoWithFraction.date(from: text) { return d }
+        if let d = isoPlain.date(from: text) { return d }
+        return nil
+    }
+
+    /// a 是否不早于 b（解析失败时退回字符串比较）
+    static func isAtLeastAsNew(_ a: String, _ b: String) -> Bool {
+        if let da = timestampDate(a), let db = timestampDate(b) { return da >= db }
+        return a >= b
     }
 
     /// PostgREST 的 in.(...) 列表，需要给含逗号/括号/引号的用户名加双引号
@@ -237,8 +272,8 @@ final class CloudService {
         merged.sessionSeq = max(local.sessionSeq, remote.sessionSeq)
         merged.listenSessionSeq = max(local.listenSessionSeq, remote.listenSessionSeq)
 
-        // 阶段：取 __updatedAt 较新者
-        let localNewer = local.updatedAt >= remote.updatedAt
+        // 阶段：取 updatedAt 较新者（按 Date 比较，云端 +00:00 与本机 Z 格式不同）
+        let localNewer = Self.isAtLeastAsNew(local.updatedAt, remote.updatedAt)
         merged.phase = localNewer ? local.phase : remote.phase
         merged.listenRetellEn = localNewer ? local.listenRetellEn : remote.listenRetellEn
 

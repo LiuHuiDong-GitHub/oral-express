@@ -76,8 +76,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var cloudHintText: String = "已云同步"
     /// 本地暂存的云同步状态（脏用户列表 + 上次结果）
     private var cloudSync: CloudSyncState = CloudSyncState()
-    /// 同步互斥：避免启动与回到前台并发拉取
-    private var isCloudSyncing = false
+    /// 云端合并发生在答题过程中时置位，等下一次渲染再刷新界面
+    private var needsRenderAfterBusy = false
 
     // 录音/判题快照（录音期间界面被云端同步刷新也不跑偏）
     private var recordSentence: Sentence?
@@ -225,11 +225,11 @@ final class AppModel: ObservableObject {
     }
 
     func persist(_ markDirtyFlag: Bool = true) {
-        storage.saveState(state)
-        // 本地暂存有新进度 → 标记为待提交，退出软件时统一推送到云端
+        // 先落脏标记再写 state：即使中途被杀，也宁可多提交一次，不会漏提交
         if markDirtyFlag, let id = state.currentUserId {
             markDirty(userID: id)
         }
+        storage.saveState(state)
     }
 
     func addUser(_ name: String) {
@@ -243,7 +243,7 @@ final class AppModel: ObservableObject {
         persist(false)
         renderSentence()
         // 原版 adoptCloudUser：新建同名用户时若云端已有该用户名进度，直接认领并合并。
-        Task { await adoptCloudUser(userID: user.id) }
+        Task { await enqueueSync { await self.adoptCloudUser(userID: user.id) } }
     }
 
     /// 新建用户后认领云端同名进度（与 src/app.js adoptCloudUser 对齐）。
@@ -256,7 +256,7 @@ final class AppModel: ObservableObject {
         switch await CloudService.shared.pull(name: name) {
         case .failed:
             // 拉取失败时绝不能推送，否则会用空进度覆盖云端旧数据。
-            showToast("云端进度获取失败，请稍后在用户菜单手动同步")
+            showToast("云端进度获取失败，请稍后重新添加该用户")
             return
         case .absent:
             // 云端没有该用户：新建空进度并上传，占据该用户名
@@ -267,7 +267,8 @@ final class AppModel: ObservableObject {
                 cloudHintText = cloudSync.hintText
             }
         case .found(let remote):
-            adoptMerge(localID: userID, local: local, remote: remote)
+            let merged = CloudService.shared.merge(local: local, remote: remote)
+            applyMergedUser(merged, localID: userID, render: true)
             cloudSync.dirtyUserIds.removeAll { $0 == userID }
             saveCloudSync()
             cloudHintText = cloudSync.hintText
@@ -275,54 +276,157 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// 串行闸门：所有云端写读排队执行，既不并发也不丢弃请求。
+    private var syncChain: Task<Void, Never> = Task {}
+    /// 上次同步启动时间（用于合并启动时的重复触发）
+    private var lastSyncStartedAt: CFAbsoluteTime = 0
+
+    private func enqueueSync(_ operation: @escaping () async -> Void) async {
+        let previous = syncChain
+        let task = Task {
+            await previous.value
+            await operation()
+        }
+        syncChain = task
+        await task.value
+    }
+
     /// 启动后自动拉取云端进度并合并（不阻塞首屏）。
     func syncOnBoot() async {
         Task { await syncCloudInBackground() }
     }
 
-    /// 把本地暂存的所有脏用户进度推到云端；成功后清脏标记并刷新顶部提示。
-    private func pushPendingUsers() async {
-        let dirty = cloudSync.dirtyUserIds
-        guard !dirty.isEmpty else { return }
-        BootTrace.mark("开始推送 \(dirty.count) 个用户的进度")
-        var remaining = dirty
-        for user in state.users where remaining.contains(user.id) {
-            if let ts = await CloudService.shared.push(user: user) {
-                remaining.removeAll { $0 == user.id }
-                cloudSync.userStamps[user.name] = ts
+    /// 两个时间戳是否表示同一时刻（本地写 Z、云端回 +00:00，不能直接比字符串）
+    private static func sameInstant(_ lhs: String?, _ rhs: String?) -> Bool {
+        switch (lhs, rhs) {
+        case (nil, nil): return true
+        case let (l?, r?):
+            if let dl = CloudService.timestampDate(l), let dr = CloudService.timestampDate(r) {
+                return dl == dr
             }
+            return l == r
+        default: return false
         }
-        BootTrace.mark("推送完成，剩余 \(remaining.count) 个用户失败")
-        cloudSync.dirtyUserIds = remaining
+    }
+
+    /// 两份进度是否有实质差异（数量、错句时间、阶段、语言偏好等，比较是对称的）。
+    private func progressDiffers(_ lhs: User, _ rhs: User) -> Bool {
+        if lhs.completed.count != rhs.completed.count { return true }
+        if lhs.corrected.count != rhs.corrected.count { return true }
+        if lhs.listenCompleted.count != rhs.listenCompleted.count { return true }
+        if lhs.listenCorrected.count != rhs.listenCorrected.count { return true }
+        if lhs.errors.count != rhs.errors.count { return true }
+        if lhs.listenErrors.count != rhs.listenErrors.count { return true }
+        if lhs.lifetimeErrors != rhs.lifetimeErrors { return true }
+        if lhs.listenLifetimeErrors != rhs.listenLifetimeErrors { return true }
+        if lhs.phase != rhs.phase { return true }
+        if lhs.listenRetellEn != rhs.listenRetellEn { return true }
+        if lhs.sessionSeq != rhs.sessionSeq { return true }
+        if lhs.listenSessionSeq != rhs.listenSessionSeq { return true }
+        for (id, rec) in lhs.errors.storage {
+            if let other = rhs.errors[id], other.at != rec.at { return true }
+            if let other = rhs.errors[id], other.doneCount != rec.doneCount { return true }
+        }
+        for (id, rec) in lhs.listenErrors.storage {
+            if let other = rhs.listenErrors[id], other.at != rec.at { return true }
+            if let other = rhs.listenErrors[id], other.doneCount != rec.doneCount { return true }
+        }
+        return false
+    }
+
+    /// 把本地暂存的所有脏用户进度提交到云端。
+    /// - 提交前先与云端合并，避免多设备场景下用旧快照覆盖云端更新的进度；
+    /// - 提交后只清除「提交期间没有新变更」的脏标记，避免漏掉最后一两句。
+    private func pushPendingUsers() async {
+        // 清理已删除用户残留的脏标记，否则会永远显示「未云同步」
+        let existingIDs = Set(state.users.map(\.id))
+        cloudSync.dirtyUserIds.removeAll { !existingIDs.contains($0) }
+        guard !cloudSync.dirtyUserIds.isEmpty else {
+            saveCloudSync()
+            cloudHintText = cloudSync.hintText
+            return
+        }
+        BootTrace.mark("开始推送 \(cloudSync.dirtyUserIds.count) 个用户的进度")
+
+        for _ in 0..<3 {
+            let pendingIDs = cloudSync.dirtyUserIds
+            guard !pendingIDs.isEmpty else { break }
+            var stillPending: [String] = []
+
+            for id in pendingIDs {
+                guard let snapshot = state.users.first(where: { $0.id == id }) else { continue }
+
+                // 提交前先合并云端：拿不到云端就不推，绝不用旧快照覆盖
+                var toPush = snapshot
+                switch await CloudService.shared.pull(name: snapshot.name) {
+                case .found(let remote):
+                    let merged = CloudService.shared.merge(local: snapshot, remote: remote)
+                    if progressDiffers(snapshot, merged) {
+                        toPush = merged
+                        applyMergedUser(merged, localID: id, render: false)
+                    }
+                case .absent:
+                    break
+                case .failed:
+                    stillPending.append(id)
+                    continue
+                }
+
+                guard let ts = await CloudService.shared.push(user: toPush) else {
+                    stillPending.append(id)
+                    continue
+                }
+                cloudSync.userStamps[toPush.name] = ts
+
+                // 提交期间用户可能又练了：内容变了就保留脏标记，进入下一轮补推
+                if let latest = state.users.first(where: { $0.id == id }),
+                   progressDiffers(toPush, latest) {
+                    stillPending.append(id)
+                }
+            }
+
+            // 合并而不是覆盖：保留本轮期间新产生的脏标记（例如用户切到另一个用户继续练）
+            let newlyDirty = Set(cloudSync.dirtyUserIds).subtracting(Set(pendingIDs))
+            cloudSync.dirtyUserIds = Array(Set(stillPending).union(newlyDirty))
+            if cloudSync.dirtyUserIds.isEmpty { break }
+        }
+
         cloudSync.lastAction = "push"
-        cloudSync.lastResult = remaining.isEmpty ? "ok" : "failed"
+        cloudSync.lastResult = cloudSync.dirtyUserIds.isEmpty ? "ok" : "failed"
         cloudSync.lastAt = CloudService.timestamp()
         saveCloudSync()
         cloudHintText = cloudSync.hintText
-        if !remaining.isEmpty {
+        BootTrace.mark("推送结束，剩余 \(cloudSync.dirtyUserIds.count) 个用户待提交")
+        if !cloudSync.dirtyUserIds.isEmpty {
             showToast("云同步提交失败，下次退出会重试")
         }
     }
 
     /// 应用进入后台（用户退出到桌面/切走）：把本地暂存进度一次性提交云端。
+    /// 也用于 App 被系统直接杀掉前的兜底（.inactive 阶段）。
     func handleEnterBackground() async {
         guard Keys.hasSupabase, NetworkMonitor.shared.isOnline else { return }
         guard !cloudSync.dirtyUserIds.isEmpty else { return }
         let taskID = UIApplication.shared.beginBackgroundTask(withName: "cloud-push")
-        await pushPendingUsers()
+        await enqueueSync { await self.pushPendingUsers() }
         UIApplication.shared.endBackgroundTask(taskID)
         CloudService.shared.flushLogs()
     }
 
-    /// 回到前台/启动完成：后台把云端进度拉回本地，并覆盖本地暂存。
-    /// 若本地还有上次未提交数据，先补提交再拉取，避免覆盖本地进度。
+    /// 回到前台/启动完成：后台把云端进度拉回本地，并更新本地暂存。
+    /// 所有云端操作经串行闸门执行，不会被并发调用丢弃，也不会与提交冲突。
     func syncCloudInBackground() async {
         guard Keys.hasSupabase, NetworkMonitor.shared.isOnline else { return }
         guard !state.users.isEmpty else { return }
-        guard !isCloudSyncing else { return }
-        isCloudSyncing = true
-        defer { isCloudSyncing = false }
+        // 启动时 finishBoot 与 scenePhase=.active 会同时触发，3 秒内只做一次
+        let now = CFAbsoluteTimeGetCurrent()
+        if now - lastSyncStartedAt < 3 { return }
+        lastSyncStartedAt = now
+        await enqueueSync { await self.performCloudSync() }
+    }
 
+    private func performCloudSync() async {
+        guard Keys.hasSupabase, NetworkMonitor.shared.isOnline, !state.users.isEmpty else { return }
         BootTrace.mark("云端同步开始（不阻塞首屏）")
         let names = state.users.map(\.name)
 
@@ -331,24 +435,31 @@ final class AppModel: ObservableObject {
             BootTrace.mark("云端同步失败（网络不可达）")
             return
         }
-        let changed = names.filter { stamps[$0] != nil && cloudSync.userStamps[$0] != stamps[$0] }
+        let changed = names.filter { name in
+            guard let remote = stamps[name] else { return false }
+            return !Self.sameInstant(cloudSync.userStamps[name], remote)
+        }
         BootTrace.mark("云端状态检查完成，需拉取 \(changed.count)/\(names.count) 个用户")
 
         if !changed.isEmpty {
-            let pulled = await CloudService.shared.pullStates(names: changed)
-            BootTrace.mark("已取回 \(pulled.count) 个用户的完整进度")
-            for (name, remote) in pulled {
-                guard let user = state.users.first(where: { $0.name == name }) else { continue }
-                let merged = CloudService.shared.merge(local: user, remote: remote)
-                let grew = merged.completed.count > user.completed.count
-                    || merged.corrected.count > user.corrected.count
-                    || merged.listenCompleted.count > user.listenCompleted.count
-                    || merged.listenCorrected.count > user.listenCorrected.count
-                if grew {
-                    adoptMerge(localID: user.id, local: user, remote: merged)
+            let result = await CloudService.shared.pullStates(names: changed)
+            // 拉取失败绝不能记录 stamp，否则该用户会被永久跳过同步
+            guard result.ok else {
+                BootTrace.mark("拉取完整进度失败，下次启动重试")
+                return
+            }
+            BootTrace.mark("已取回 \(result.users.count) 个用户的完整进度")
+            for (name, remote) in result.users {
+                guard let local = state.users.first(where: { $0.name == name }) else { continue }
+                let merged = CloudService.shared.merge(local: local, remote: remote)
+                if progressDiffers(local, merged) {
+                    applyMergedUser(merged, localID: local.id, render: true)
+                }
+                // 只有真正取回该用户的完整进度，才记录 stamp；否则下次会永久跳过
+                if let stamp = stamps[name] {
+                    cloudSync.userStamps[name] = stamp
                 }
             }
-            for name in changed { cloudSync.userStamps[name] = stamps[name] }
         }
 
         // 第二步：把本地新练的进度推上去（退出时也会走同样的提交，这里兜底补推）。
@@ -378,21 +489,32 @@ final class AppModel: ObservableObject {
         cloudHintText = cloudSync.hintText
     }
 
-    private func adoptMerge(localID: String, local: User, remote: User) {
-        var merged = CloudService.shared.merge(local: local, remote: remote)
-        merged.id = local.id
-        merged.name = local.name
-        guard let currentIndex = state.users.firstIndex(where: { $0.id == localID }) else { return }
-        state.users[currentIndex] = merged
-        phase = merged.phase == "listening" && allDone(merged) ? .listening : .oral
-        if phase == .listening {
-            Task { await reloadListeningPack() }
+    /// 应用云端合并结果。
+    /// render=true 会刷新当前句子，但用户正在录音/处理时不打断，只更新数据（下次交互再渲染）。
+    private func applyMergedUser(_ merged: User, localID: String, render: Bool) {
+        guard let index = state.users.firstIndex(where: { $0.id == localID }) else { return }
+        var value = merged
+        value.id = state.users[index].id
+        value.name = state.users[index].name
+        let isCurrent = state.currentUserId == localID
+        state.users[index] = value
+        if isCurrent {
+            phase = value.phase == "listening" && allDone(value) ? .listening : .oral
+            if phase == .listening && listenSentences.isEmpty {
+                Task { await loadListeningPack() }
+            }
         }
         // 合并结果来自云端，不需要再标脏
         persist(false)
+        guard render, isCurrent else { return }
+        // 正在答题：不要换句打断用户
+        if isRecording || awaitingNext || isThinking {
+            needsRenderAfterBusy = true
+            return
+        }
         renderSentence()
-        let summary = stats(merged)
-        showToast("已恢复「\(local.name)」云端进度：完成 \(summary.done) 句")
+        let summary = stats(value)
+        showToast("已同步「\(value.name)」云端进度：完成 \(summary.done) 句")
     }
 
     func switchUser(_ id: String) {
@@ -405,7 +527,8 @@ final class AppModel: ObservableObject {
             u.sessionSeq += 1
             u.listenSessionSeq += 1
         }
-        persist()
+        // 切换用户不是练习进度变更，不标记待提交
+        persist(false)
         if let user = currentUser {
             phase = user.phase == "listening" && allDone(user) ? .listening : .oral
         }
@@ -425,9 +548,15 @@ final class AppModel: ObservableObject {
 
     func deleteCurrentUser() {
         guard let id = state.currentUserId else { return }
+        let removedName = state.users.first(where: { $0.id == id })?.name
         state.users.removeAll { $0.id == id }
         state.currentUserId = state.users.first?.id
-        persist()
+        // 删除后清掉待提交标记，否则会永远停留在「未云同步」并反复重试失败
+        cloudSync.dirtyUserIds.removeAll { $0 == id }
+        if let removedName { cloudSync.userStamps.removeValue(forKey: removedName) }
+        saveCloudSync()
+        cloudHintText = cloudSync.hintText
+        persist(false)
         if state.currentUserId == nil {
             showSetup = true
             currentSentence = nil
@@ -468,6 +597,7 @@ final class AppModel: ObservableObject {
     // MARK: - 选句（口语）
 
     func renderSentence() {
+        needsRenderAfterBusy = false
         if phase == .listening {
             renderListenSentence()
             return

@@ -110,7 +110,8 @@ struct ContentView: View {
                 model.handleForeground()
                 refreshWindowInsets()
                 Task { await model.syncCloudInBackground() }
-            } else if newPhase == .background {
+            } else if newPhase == .inactive || newPhase == .background {
+                // .inactive 也要提交：上滑强杀时系统可能只到 inactive，等不到 background
                 Task { await model.handleEnterBackground() }
             }
         }
