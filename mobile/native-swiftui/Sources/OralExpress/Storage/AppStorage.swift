@@ -65,6 +65,12 @@ final class AppStorage {
 
     /// 慢路径：解析 Bundle 内的题库文件（MessagePack 为主，兼容旧的 JSON）。
     /// 仅在缓存缺失时使用，应在后台线程调用。
+    /// 只取题库原始字节（内存映射，几乎不占常驻内存），配合 MsgPack.buildSentenceIndex 做按需加载。
+    func loadSentencePackData(name: String) -> Data? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "msgpack") else { return nil }
+        return try? Data(contentsOf: url, options: .mappedIfSafe)
+    }
+
     func loadSentencePack(name: String) -> SentencePack? {
         if let url = Bundle.main.url(forResource: name, withExtension: "msgpack"),
            let data = try? Data(contentsOf: url, options: .mappedIfSafe),

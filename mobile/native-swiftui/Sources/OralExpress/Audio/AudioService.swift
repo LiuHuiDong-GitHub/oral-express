@@ -12,6 +12,8 @@ final class AudioService {
     private let engine = AVAudioEngine()
     private var converter: AVAudioConverter?
     private let lock = NSLock()
+    /// 串行化「激活会话 + 装卸 tap + 启动引擎」，重复预热/并发预热会重复 installTap 导致崩溃
+    private let setupLock = NSLock()
     private var collected: [Float] = []
     private var isRunning = false
     private var isCollecting = false
@@ -65,6 +67,8 @@ final class AudioService {
 
     /// 启动引擎并常驻（录音开始/结束只切换采集开关）。
     private func startEngineIfNeeded() -> Bool {
+        setupLock.lock()
+        defer { setupLock.unlock() }
         lock.lock()
         let running = isRunning
         lock.unlock()

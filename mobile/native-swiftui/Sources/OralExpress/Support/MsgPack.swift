@@ -43,8 +43,145 @@ enum MsgPack {
                             sentences: sentences)
     }
 
-    private static func intValue(_ value: Value?) -> Int? {
-        switch value {
+    // MARK: - 按需加载（字节索引）
+
+    /// 建立「句子 id → 该句在文件中的字节区间」索引。
+    /// 只做字节扫描、不物化任何句子内容，20k 句索引约 300KB 内存、几十毫秒完成。
+    static func buildSentenceIndex(_ data: Data) -> [Int: Range<Int>]? {
+        data.withUnsafeBytes { raw -> [Int: Range<Int>]? in
+            var reader = Reader(bytes: raw)
+            do {
+                let prefix = try reader.next()
+                guard (0x80...0x8f).contains(prefix) else { return nil }
+                let fieldCount = Int(prefix & 0x0f)
+                for _ in 0..<fieldCount {
+                    let keyValue = try parseValue(&reader)
+                    guard case let .string(key) = keyValue else { return nil }
+                    if key == "sentences" {
+                        return try indexSentenceArray(&reader)
+                    }
+                    try skipValue(&reader)
+                }
+            } catch {
+                return nil
+            }
+            return nil
+        }
+    }
+
+    /// 从索引里取出单句（只在需要时分配对象）。
+    static func decodeSentence(_ data: Data, range: Range<Int>) -> Sentence? {
+        guard range.lowerBound >= 0, range.upperBound <= data.count, !range.isEmpty else { return nil }
+        return data.withUnsafeBytes { raw -> Sentence? in
+            let slice = UnsafeRawBufferPointer(rebasing: raw[range])
+            var reader = Reader(bytes: slice)
+            guard case let .map(fields)? = try? parseValue(&reader),
+                  let id = intValue(fields["id"]),
+                  let zh = stringValue(fields["zh"]),
+                  let en = stringValue(fields["en"]) else { return nil }
+            return Sentence(id: id,
+                            zh: zh,
+                            en: en,
+                            alts: stringArray(fields["alts"]),
+                            len: stringValue(fields["len"]),
+                            grammar: stringValue(fields["grammar"]))
+        }
+    }
+
+    private static func indexSentenceArray(_ reader: inout Reader) throws -> [Int: Range<Int>] {
+        let prefix = try reader.next()
+        let count: Int
+        switch prefix {
+        case 0x90...0x9f: count = Int(prefix & 0x0f)
+        case 0xdc: count = Int(try reader.bigEndian(UInt16.self))
+        case 0xdd: count = Int(try reader.bigEndian(UInt32.self))
+        default: throw ParseError.typeMismatch
+        }
+        var index: [Int: Range<Int>] = [:]
+        index.reserveCapacity(count)
+        for _ in 0..<count {
+            let start = reader.offset
+            let mapPrefix = try reader.next()
+            guard (0x80...0x8f).contains(mapPrefix) else { throw ParseError.typeMismatch }
+            let fields = Int(mapPrefix & 0x0f)
+            var id: Int?
+            for _ in 0..<fields {
+                let keyValue = try parseValue(&reader)
+                guard case let .string(key) = keyValue else { throw ParseError.typeMismatch }
+                if key == "id" {
+                    id = intValue(try parseValue(&reader))
+                } else {
+                    try skipValue(&reader)
+                }
+            }
+            if let id { index[id] = start..<reader.offset }
+        }
+        return index
+    }
+
+    /// 跳过任意值（不分配对象），供索引扫描使用。
+    private static func skipValue(_ reader: inout Reader) throws {
+        let prefix = try reader.next()
+        switch prefix {
+        case 0x00...0x7f, 0xe0...0xff, 0xc0, 0xc2, 0xc3:
+            return
+        case 0x80...0x8f:
+            try skipMap(&reader, count: Int(prefix & 0x0f))
+        case 0x90...0x9f:
+            try skipArray(&reader, count: Int(prefix & 0x0f))
+        case 0xa0...0xbf:
+            _ = try reader.take(Int(prefix & 0x1f))
+        case 0xc4:
+            _ = try reader.take(Int(try reader.next()))
+        case 0xc5:
+            _ = try reader.take(Int(try reader.bigEndian(UInt16.self)))
+        case 0xc6:
+            _ = try reader.take(Int(try reader.bigEndian(UInt32.self)))
+        case 0xca:
+            _ = try reader.take(4)
+        case 0xcb:
+            _ = try reader.take(8)
+        case 0xcc, 0xd0:
+            _ = try reader.take(1)
+        case 0xcd, 0xd1:
+            _ = try reader.take(2)
+        case 0xce, 0xd2:
+            _ = try reader.take(4)
+        case 0xcf, 0xd3:
+            _ = try reader.take(8)
+        case 0xd9:
+            _ = try reader.take(Int(try reader.next()))
+        case 0xda:
+            _ = try reader.take(Int(try reader.bigEndian(UInt16.self)))
+        case 0xdb:
+            _ = try reader.take(Int(try reader.bigEndian(UInt32.self)))
+        case 0xdc:
+            try skipArray(&reader, count: Int(try reader.bigEndian(UInt16.self)))
+        case 0xdd:
+            try skipArray(&reader, count: Int(try reader.bigEndian(UInt32.self)))
+        case 0xde:
+            try skipMap(&reader, count: Int(try reader.bigEndian(UInt16.self)))
+        case 0xdf:
+            try skipMap(&reader, count: Int(try reader.bigEndian(UInt32.self)))
+        default:
+            throw ParseError.unsupported(prefix)
+        }
+    }
+
+    private static func skipArray(_ reader: inout Reader, count: Int) throws {
+        for _ in 0..<count {
+            try skipValue(&reader)
+        }
+    }
+
+    private static func skipMap(_ reader: inout Reader, count: Int) throws {
+        for _ in 0..<count {
+            try skipValue(&reader)
+            try skipValue(&reader)
+        }
+    }
+
+    private static func intValue(_ value: Value?) -> Int? {        switch value {
         case let .int(i)?: return Int(i)
         case let .uint(u)?: return Int(u)
         case let .double(d)?: return Int(d)

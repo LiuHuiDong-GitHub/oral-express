@@ -74,7 +74,7 @@ extension AppModel {
     func exportDocx() {
         guard let user = currentUser else { return }
         let listening = phase == .listening
-        let bank = listening ? listenSentences : sentences
+        let bank = listening ? listenSentences : allOralSentences()
         let title = listening ? "听力句本" : "口语句本"
         let lines = bank.map { ($0.zhText, $0.en) }
         let footer = "\(user.name) · \(title) \(bank.count) 句 · 口语直通车"
@@ -93,7 +93,7 @@ extension AppModel {
     func debugWriteDocxSample() {
         guard let user = currentUser else { return }
         let listening = phase == .listening
-        let bank = listening ? listenSentences : sentences
+        let bank = listening ? listenSentences : allOralSentences()
         let lines = bank.map { ($0.zhText, $0.en) }
         let data = DocxWriter.build(title: listening ? "听力句本" : "口语句本", lines: lines, footer: user.name)
         let url = AppStorage.shared.documentsURL.appendingPathComponent("export-check.docx")

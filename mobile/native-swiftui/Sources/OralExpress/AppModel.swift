@@ -40,6 +40,18 @@ final class AppModel: ObservableObject {
     /// 云端同步先于题库完成并合并了进度，待题库就绪后再渲染首屏
     private var pendingSyncRender = false
 
+    // MARK: - 题库按需加载（滑动窗口）
+    /// 题库原始字节（内存映射，不占常驻内存）
+    private var sentencePackData: Data?
+    /// 句子 id → 字节区间索引（20k 句约 300KB）
+    private var sentenceRanges: [Int: Range<Int>] = [:]
+    /// 已物化进 sentences 的 id
+    private var loadedSentenceIds: Set<Int> = []
+    /// 从当前进度往后预取多少句新句
+    private let newSentencePrefetch = 120
+    /// 内存中句子数量上限（超出后清理不再需要的）
+    private let loadedSentenceCap = 600
+
     // MARK: - 当前练习状态
 
     @Published private(set) var currentSentence: Sentence?
@@ -146,14 +158,93 @@ final class AppModel: ObservableObject {
         isLoadingSentences = true
         BootTrace.mark("开始加载题库（后台线程）")
         Task.detached(priority: .userInitiated) {
-            let pack = AppStorage.shared.loadSentencePackFast(name: "sentences")
-            BootTrace.mark("题库解码完成（后台线程）")
+            // 只建字节索引（不物化句子），随后按「今天要练的句子」按需取用
+            let data = AppStorage.shared.loadSentencePackData(name: "sentences")
+            let ranges = data.flatMap { MsgPack.buildSentenceIndex($0) }
+            BootTrace.mark("题库索引构建完成（后台线程）")
             await MainActor.run {
-                if let pack { self.sentences = pack.sentences }
-                self.isLoadingSentences = false
-                BootTrace.mark("题库已注入主线程（\(pack?.sentences.count ?? 0) 句）")
+                if let data, let ranges, !ranges.isEmpty {
+                    self.sentencePackData = data
+                    self.sentenceRanges = ranges
+                    self.isLoadingSentences = false
+                    self.ensureSentenceWindow(force: true)
+                    BootTrace.mark("题库索引就绪（\(ranges.count) 句），预载 \(self.sentences.count) 句")
+                } else if let pack = AppStorage.shared.loadSentencePackFast(name: "sentences") {
+                    // 索引失败时回退全量解码，保证功能可用
+                    self.sentences = pack.sentences
+                    self.loadedSentenceIds = Set(pack.sentences.map(\.id))
+                    self.isLoadingSentences = false
+                    BootTrace.mark("题库回退全量加载（\(pack.sentences.count) 句）")
+                } else {
+                    self.isLoadingSentences = false
+                }
                 self.finishBoot()
             }
+        }
+    }
+
+    /// 按需物化「当前练习真正要用的句子」：今日复习 / 错句（含最终复习）+ 从首个未完成句起的一段新句。
+    /// 调用后 sentences 只包含这些句子，内存占用与题库总量无关。
+    func ensureSentenceWindow(force: Bool = false) {
+        guard !sentenceRanges.isEmpty, sentencePackData != nil else { return }
+        guard let user = currentUser else { return }
+
+        var want = Set<Int>()
+        want.formUnion(user.dailyReview)
+        want.formUnion(user.tomorrowReview)
+        want.formUnion(user.errors.keys)
+        want.formUnion(user.lastErrors.keys)
+
+        // 从首个未完成句开始往后预取一段（id 连续 1...totalOral）
+        var nextId = 1
+        while nextId <= Self.totalOral,
+              user.completed[nextId] != nil || user.errors[nextId] != nil {
+            nextId += 1
+        }
+        var cursor = nextId
+        var added = 0
+        while cursor <= Self.totalOral, added < newSentencePrefetch {
+            want.insert(cursor)
+            added += 1
+            cursor += 1
+        }
+
+        let missing = want.subtracting(loadedSentenceIds)
+        if !force, missing.isEmpty { return }
+
+        guard let data = sentencePackData else { return }
+        var newOnes: [Sentence] = []
+        newOnes.reserveCapacity(missing.count)
+        for id in missing {
+            guard let range = sentenceRanges[id],
+                  let sentence = MsgPack.decodeSentence(data, range: range) else { continue }
+            newOnes.append(sentence)
+        }
+
+        if !newOnes.isEmpty {
+            sentences = (sentences + newOnes).sorted { $0.id < $1.id }
+            loadedSentenceIds.formUnion(newOnes.map(\.id))
+        }
+        trimLoadedSentences(keeping: want)
+    }
+
+    /// 控制内存：只保留「要用到的 + 当前句」，其余丢弃（需要时可再从索引取回）。
+    private func trimLoadedSentences(keeping keep: Set<Int>) {
+        guard sentences.count > loadedSentenceCap else { return }
+        var keepSet = keep
+        if let id = currentSentence?.id { keepSet.insert(id) }
+        let kept = sentences.filter { keepSet.contains($0.id) }
+        guard !kept.isEmpty else { return }
+        sentences = kept
+        loadedSentenceIds = Set(kept.map(\.id))
+    }
+
+    /// 全量口语题库（导出句本等低频操作用，用完即释放）。
+    func allOralSentences() -> [Sentence] {
+        guard !sentenceRanges.isEmpty, let data = sentencePackData else { return sentences }
+        return sentenceRanges.keys.sorted().compactMap { id in
+            guard let range = sentenceRanges[id] else { return nil }
+            return MsgPack.decodeSentence(data, range: range)
         }
     }
 
@@ -593,6 +684,8 @@ final class AppModel: ObservableObject {
             if phase == .listening && listenSentences.isEmpty {
                 Task { await loadListeningPack() }
             }
+            // 云端可能带来新的复习/错句：按需补齐题库窗口
+            ensureSentenceWindow()
         }
         // 合并结果来自云端，不需要再标脏
         persist(false)
@@ -705,6 +798,8 @@ final class AppModel: ObservableObject {
 
     func renderSentence() {
         needsRenderAfterBusy = false
+        // 口语题库是按需加载（字节索引+滑动窗口）：每次渲染前确保要用的句子在内存
+        ensureSentenceWindow()
         if phase == .listening {
             renderListenSentence()
             return
