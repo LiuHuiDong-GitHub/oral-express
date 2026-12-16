@@ -238,10 +238,24 @@ final class AppModel: ObservableObject {
         phase = .listening
         updateUser { $0.phase = "listening" }
         persist()
-        if let listen = storage.loadSentencePack(name: "listening") {
+        if let listen = AppStorage.shared.loadSentencePackFast(name: "listening") {
             listenSentences = listen.sentences
         }
         renderListenSentence()
+        if env["OE_DEMO_LISTEN"] == "1" {
+            // 听力答对验样：核对通过后揭示的中英文（中文应为 zhText，句尾无「。」）
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                await MainActor.run {
+                    guard let self, let sentence = self.currentSentence else { return }
+                    var result = EvaluateResult()
+                    result.correct = true
+                    result.comment = "复述正确"
+                    result.spoken = sentence.en
+                    self.applyListenResult(spoken: sentence.en, result: result, sentence: sentence)
+                }
+            }
+        }
         if env["OE_FAKE_FEEDBACK"] == "1" {
             // 模拟听力答错后的真实展示：不揭示中英文原句，仅提示重试
             coversOn = true
@@ -875,8 +889,9 @@ final class AppModel: ObservableObject {
         guard let sentence = currentSentence else { return }
         if phase == .listening && !replay { awaitingNext = false }
         isPlaying = true
-        // 听力阶段整体再放慢 0.3 倍速：-3（0.97x）→ -33（0.67x）；口语复播保持原速
-        let speechRate = phase == .listening ? -33 : -3
+        // 语速全部由 TTS 模型的 speech_rate 参数控制（不做播放变速），保证吐词清晰。
+        // -3（0.97x）为上一版语速；听力阶段在此基础上整体再降 0.15x → -18（0.82x），口语复播保持原速。
+        let speechRate = phase == .listening ? -18 : -3
         Task {
             let result = await TTSService.shared.speak(sentence.en, speechRate: speechRate)
             isPlaying = false

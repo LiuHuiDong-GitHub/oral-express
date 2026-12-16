@@ -15,6 +15,15 @@ struct Sentence: Codable, Identifiable, Hashable {
     var alts: [String]
     var len: String?
     var grammar: String?
+
+    /// 展示/导出用中文：去掉句尾的「。」（英文句点保留）
+    var zhText: String {
+        var out = zh
+        while out.hasSuffix("。") {
+            out.removeLast()
+        }
+        return out
+    }
 }
 
 struct SentencePack: Codable {

@@ -71,21 +71,12 @@ extension AppModel {
 
     // MARK: - 下载句本（将题库导出为 .docx；点击才生成并下载）
 
-    /// 句本导出时去掉中文句末尾的句号（英文句点 . 保留）
-    private func stripEndingPeriod(_ text: String) -> String {
-        var out = text
-        while out.hasSuffix("。") {
-            out.removeLast()
-        }
-        return out
-    }
-
     func exportDocx() {
         guard let user = currentUser else { return }
         let listening = phase == .listening
         let bank = listening ? listenSentences : sentences
         let title = listening ? "听力句本" : "口语句本"
-        let lines = bank.map { (stripEndingPeriod($0.zh), $0.en) }
+        let lines = bank.map { ($0.zhText, $0.en) }
         let footer = "\(user.name) · \(title) \(bank.count) 句 · 口语直通车"
         let data = DocxWriter.build(title: title, lines: lines, footer: footer)
         let name = "\(user.name)-\(listening ? "听力" : "口语")句本.docx"
@@ -103,7 +94,7 @@ extension AppModel {
         guard let user = currentUser else { return }
         let listening = phase == .listening
         let bank = listening ? listenSentences : sentences
-        let lines = bank.map { (stripEndingPeriod($0.zh), $0.en) }
+        let lines = bank.map { ($0.zhText, $0.en) }
         let data = DocxWriter.build(title: listening ? "听力句本" : "口语句本", lines: lines, footer: user.name)
         let url = AppStorage.shared.documentsURL.appendingPathComponent("export-check.docx")
         try? data.write(to: url, options: .atomic)

@@ -335,7 +335,7 @@ struct ContentView: View {
                         .minimumScaleFactor(0.65)
                         .frame(maxWidth: maxTextWidth)
 
-                    Text(model.currentSentence?.zh ?? "")
+                    Text(model.currentSentence?.zhText ?? "")
                         .font(.system(size: secondarySize))
                         .foregroundStyle(.black)
                         .multilineTextAlignment(.center)
@@ -346,7 +346,7 @@ struct ContentView: View {
                 }
             } else {
                 // 口语：中文提示在上（主样式，始终显示），英文原句在下（次样式，遮罩时隐藏）
-                Text(model.currentSentence?.zh ?? "")
+                Text(model.currentSentence?.zhText ?? "")
                     .font(.system(size: primarySize, weight: .medium))
                     .foregroundStyle(Color.ink)
                     .multilineTextAlignment(.center)
