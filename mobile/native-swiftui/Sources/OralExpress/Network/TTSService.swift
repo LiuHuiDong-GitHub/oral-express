@@ -23,7 +23,8 @@ final class TTSService {
     private var generation = 0
 
     /// 合成并播放；调用方可用返回值判断是否成功。
-    func speak(_ text: String, language: String = "en") async -> TTSResult {
+    /// - Parameter speechRate: 豆包 speech_rate（百分比，0 为原速）。默认 -3（约 0.97 倍速）。
+    func speak(_ text: String, language: String = "en", speechRate: Int = -3) async -> TTSResult {
         let key = Keys.doubao
         guard !key.isEmpty else { return TTSResult(ok: false, reason: "missing-key", detail: "") }
         let spoken = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -45,7 +46,7 @@ final class TTSService {
                 "audio_params": [
                     "format": "mp3",
                     "sample_rate": 24000,
-                    "speech_rate": -3,
+                    "speech_rate": speechRate,
                     "loudness_rate": 9
                 ],
                 "additions": "{\"explicit_language\":\"\(language)\",\"post_process\":{\"pitch\":0}}"

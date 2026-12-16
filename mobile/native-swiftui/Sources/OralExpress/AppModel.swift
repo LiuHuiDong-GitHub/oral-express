@@ -185,6 +185,11 @@ final class AppModel: ObservableObject {
 #endif
 
         // 打开软件先拉一次云端进度，保证换设备/重装后继承老项目线上数据。
+        #if DEBUG
+        // 验样模式跳过启动同步，避免云端合并触发的重渲染冲掉验样结果
+        let debugEnv = ProcessInfo.processInfo.environment
+        if debugEnv["OE_DEMO_ORAL"] != nil || debugEnv["OE_FORCE_LISTEN"] == "1" { return }
+        #endif
         Task { await syncOnBoot() }
     }
 
@@ -199,14 +204,43 @@ final class AppModel: ObservableObject {
             debugWriteDocxSample()
         }
         if env["OE_FAKE_ORAL_WRONG"] == "1" {
-            // 模拟口语第 2 次说错：应显示中文 + 英文原句
+            // 模拟口语说错一次（旧行为钩子，保持兼容）
             oralWrongCount = 2
-            coversOn = false
+        }
+        if let demo = env["OE_DEMO_ORAL"], demo == "wrong" || demo == "right" {
+            // 反馈区验样：真实走 applyResult，截图核对「说错=彩色批改句 / 说对=英语原句」
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                await MainActor.run {
+                    guard let self, let sentence = self.currentSentence else { return }
+                    if demo == "wrong" {
+                        // 用当前句英文改错一个词，制造可辨识的批改标记
+                        var words = sentence.en.split(separator: " ").map(String.init)
+                        if words.count >= 2 { words[words.count - 2] = "program" }
+                        let spoken = words.joined(separator: " ")
+                        var result = EvaluateResult()
+                        result.correct = false
+                        result.comment = "漏了谓语动词，意思不完整。"
+                        result.spoken = spoken
+                        result.markedText = spoken
+                        self.applyResult(spoken: spoken, result: result, sentence: sentence)
+                    } else {
+                        var result = EvaluateResult()
+                        result.correct = true
+                        result.comment = "意思正确"
+                        result.spoken = sentence.en
+                        self.applyResult(spoken: sentence.en, result: result, sentence: sentence)
+                    }
+                }
+            }
         }
         guard env["OE_FORCE_LISTEN"] == "1", currentUser != nil else { return }
         phase = .listening
         updateUser { $0.phase = "listening" }
         persist()
+        if let listen = storage.loadSentencePack(name: "listening") {
+            listenSentences = listen.sentences
+        }
         renderListenSentence()
         if env["OE_FAKE_FEEDBACK"] == "1" {
             // 模拟听力答错后的真实展示：不揭示中英文原句，仅提示重试
@@ -433,6 +467,11 @@ final class AppModel: ObservableObject {
     /// 回到前台/启动完成：后台把云端进度拉回本地，并更新本地暂存。
     /// 所有云端操作经串行闸门执行，不会被并发调用丢弃，也不会与提交冲突。
     func syncCloudInBackground() async {
+        #if DEBUG
+        // 验样模式（反馈区 / 听力阶段）跳过同步，避免云端合并重渲染冲掉验样结果
+        let debugEnv = ProcessInfo.processInfo.environment
+        if debugEnv["OE_DEMO_ORAL"] != nil || debugEnv["OE_FORCE_LISTEN"] == "1" { return }
+        #endif
         guard Keys.hasSupabase, NetworkMonitor.shared.isOnline else { return }
         guard !state.users.isEmpty else { return }
         // 启动时 finishBoot 与 scenePhase=.active 会同时触发，3 秒内只做一次
@@ -836,8 +875,10 @@ final class AppModel: ObservableObject {
         guard let sentence = currentSentence else { return }
         if phase == .listening && !replay { awaitingNext = false }
         isPlaying = true
+        // 听力阶段整体再放慢 0.3 倍速：-3（0.97x）→ -33（0.67x）；口语复播保持原速
+        let speechRate = phase == .listening ? -33 : -3
         Task {
-            let result = await TTSService.shared.speak(sentence.en)
+            let result = await TTSService.shared.speak(sentence.en, speechRate: speechRate)
             isPlaying = false
             if !result.ok && result.reason == "missing-key" {
                 hintText = "语音合成失败：未配置豆包密钥"
@@ -967,14 +1008,24 @@ final class AppModel: ObservableObject {
             user.dailyReview.removeAll { $0 == sentence.id }
             replaceUser(user)
             persist()
-            coversOn = false
-            correctionText = ""
+            // 通过：反馈区显示英语原句（沿用英语原句样式），句子区只留中文
+            coversOn = true
+            showMarking = false
+            markedSegments = []
+            markedTextPlain = ""
+            correctionText = sentence.en
             altsText = sentence.alts.isEmpty ? "" : "也可以说：\(sentence.alts.joined(separator: "  /  "))"
             hintText = result.comment.isEmpty ? "意思正确" : result.comment
-            showMarking = false
             advanceTask?.cancel()
             advanceTask = Task {
-                try? await Task.sleep(nanoseconds: 700_000_000)
+                #if DEBUG
+                // 验样模式下延长停留，便于截图核对「说对=英语原句」
+                let delay: UInt64 = ProcessInfo.processInfo.environment["OE_DEMO_ORAL"] != nil
+                    ? 8_000_000_000 : 700_000_000
+                #else
+                let delay: UInt64 = 700_000_000
+                #endif
+                try? await Task.sleep(nanoseconds: delay)
                 if !Task.isCancelled { renderSentence() }
             }
             return
@@ -1005,12 +1056,13 @@ final class AppModel: ObservableObject {
         user.lastErrors[sentence.id] = result.markedText
         replaceUser(user)
         persist()
-        // 口语说错：第 1 次只留中文提示；从第 2 次起显示英文原句 + 中文提示
+        // 口语说错：反馈区显示彩色批改句（错词标红+删除线、正确词标绿），不显示英语原句
         oralWrongCount += 1
-        coversOn = oralWrongCount < 2
-        showMarking = false
-        correctionText = result.correction
-        markedSegments = []
+        coversOn = true
+        showMarking = true
+        markedSegments = Evaluator.markedSegments(spoken: result.spoken.isEmpty ? spoken : result.spoken,
+                                                  sentence: sentence)
+        correctionText = ""
         markedTextPlain = result.markedText
         altsText = ""
         hintText = result.comment.isEmpty ? "请再试一次，练到通过才继续" : result.comment
