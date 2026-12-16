@@ -21,8 +21,8 @@ final class AppModel: ObservableObject {
 
     // MARK: - 常量
 
-    static let totalOral = 20000
-    static let totalListen = 12000
+    static let totalOral = 15000
+    static let totalListen = 10000
 
     // MARK: - 持久化
 
@@ -140,11 +140,38 @@ final class AppModel: ObservableObject {
         Task { await syncOnBoot() }
     }
 
+    /// 题库重编后的版本迁移：旧进度与新题库的句子 id 已完全错位，必须整体作废，
+    /// 并把「已清空的进度」强制覆盖到云端（pendingReset），绝不能让旧进度被拉回来。
+    private func migratePackVersionIfNeeded() {
+        guard state.packVersion < AppState.currentPackVersion else { return }
+        for i in state.users.indices {
+            var u = state.users[i]
+            u.completed = IntKeyed(); u.corrected = IntKeyed(); u.errors = IntKeyed(); u.lastErrors = IntKeyed()
+            u.tomorrowReview = []; u.lifetimeErrors = 0; u.lastSessionDate = ""; u.dailyReview = []
+            u.finalReviewDone = IntKeyed(); u.finalReviewActive = false
+            u.sessionSeq = 0; u.lastBuiltSession = 0; u.phase = "oral"
+            u.listenCompleted = IntKeyed(); u.listenCorrected = IntKeyed(); u.listenErrors = IntKeyed()
+            u.listenLastErrors = IntKeyed(); u.listenTomorrowReview = []; u.listenDailyReview = []
+            u.listenFinalReviewDone = IntKeyed(); u.listenFinalReviewActive = false
+            u.listenLifetimeErrors = 0; u.listenLastSessionDate = ""
+            u.listenSessionSeq = 0; u.listenLastBuiltSession = 0; u.listenRetellEn = true
+            u.listenCoverHintDate = ""
+            state.users[i] = u
+        }
+        state.packVersion = AppState.currentPackVersion
+        storage.saveState(state)
+        cloudSync.pendingReset = true
+        cloudSync.dirtyUserIds = state.users.map { $0.id }
+        saveCloudSync()
+        BootTrace.mark("题库已重编，旧进度已清零并准备覆盖云端")
+    }
+
     /// 轻量启动：读 state.json（KB 级），立刻让 UI 有内容可渲染。
     private func prepareLocalState() {
         var loaded = storage.loadState()
         loaded.users = loaded.users.map { $0.normalized() }
         state = loaded
+        migratePackVersionIfNeeded()
 
         if state.currentUserId == nil, let first = state.users.first {
             state.currentUserId = first.id
@@ -526,18 +553,24 @@ final class AppModel: ObservableObject {
 
                 // 提交前先合并云端：拿不到云端就不推，绝不用旧快照覆盖
                 var toPush = snapshot
-                switch await CloudService.shared.pull(name: snapshot.name) {
-                case .found(let remote):
-                    let merged = CloudService.shared.merge(local: snapshot, remote: remote)
-                    if progressDiffers(snapshot, merged) {
-                        toPush = merged
-                        applyMergedUser(merged, localID: id, render: false)
+                if cloudSync.pendingReset {
+                    // 题库改版后的首次回写：云端是旧题库的进度（句子 id 已错位），
+                    // 必须直接用本地空进度覆盖，绝不能先合并，否则旧进度会被原样推回去。
+                    BootTrace.mark("题库改版：跳过云端合并，直接覆盖")
+                } else {
+                    switch await CloudService.shared.pull(name: snapshot.name) {
+                    case .found(let remote):
+                        let merged = CloudService.shared.merge(local: snapshot, remote: remote)
+                        if progressDiffers(snapshot, merged) {
+                            toPush = merged
+                            applyMergedUser(merged, localID: id, render: false)
+                        }
+                    case .absent:
+                        break
+                    case .failed:
+                        stillPending.append(id)
+                        continue
                     }
-                case .absent:
-                    break
-                case .failed:
-                    stillPending.append(id)
-                    continue
                 }
 
                 guard let ts = await CloudService.shared.push(user: toPush) else {
@@ -610,6 +643,16 @@ final class AppModel: ObservableObject {
         BootTrace.mark("云端同步开始（不阻塞首屏）")
         // 只同步当前用户：进度是单条 state 记录（无法按阶段再拆分），但可避免多用户串行拉取的额外耗时；
         // 其它用户在切换时按需同步（见 syncCurrentUserNow）。
+        // 题库改版：直接把本地已清空的进度覆盖到云端，绝不再拉取旧题库的进度
+        if cloudSync.pendingReset {
+            BootTrace.mark("题库改版：用空进度覆盖云端")
+            await pushPendingUsers()
+            if cloudSync.dirtyUserIds.isEmpty {
+                cloudSync.pendingReset = false
+                saveCloudSync()
+            }
+            return
+        }
         guard let current = currentUser else { return }
         let names = [current.name]
 
@@ -762,25 +805,27 @@ final class AppModel: ObservableObject {
 
     func stats(_ user: User) -> (errors: Int, done: Int, total: Int, pct: Double) {
         if user.phase == "listening" {
-            let completedFirst = user.listenCompleted.keys.filter { user.listenCorrected[$0] == nil }.count
-            let corrected = user.listenCorrected.count
-            let errors = user.listenErrors.count
-            let done = user.listenCompleted.count
-            let total = Self.totalListen
+            let limit = Self.totalListen
+            let completedFirst = user.listenCompleted.keys.filter { $0 <= limit && user.listenCorrected[$0] == nil }.count
+            let corrected = user.listenCorrected.keys.filter { $0 <= limit }.count
+            let errors = user.listenErrors.keys.filter { $0 <= limit }.count
+            let done = user.listenCompleted.keys.filter { $0 <= limit }.count
+            let total = limit
             let pct = total + errors > 0 ? Double(completedFirst + corrected) / Double(total + errors) * 100 : 0
             return (errors, done, total, pct)
         }
-        let completedFirst = user.completed.keys.filter { user.corrected[$0] == nil }.count
-        let corrected = user.corrected.count
-        let errors = user.errors.count
-        let done = user.completed.count
-        let total = Self.totalOral
+        let limit = Self.totalOral
+        let completedFirst = user.completed.keys.filter { $0 <= limit && user.corrected[$0] == nil }.count
+        let corrected = user.corrected.keys.filter { $0 <= limit }.count
+        let errors = user.errors.keys.filter { $0 <= limit }.count
+        let done = user.completed.keys.filter { $0 <= limit }.count
+        let total = limit
         let pct = total + errors > 0 ? Double(completedFirst + corrected) / Double(total + errors) * 100 : 0
         return (errors, done, total, pct)
     }
 
     func allDone(_ user: User) -> Bool {
-        user.completed.count >= Self.totalOral
+        user.completed.keys.filter { $0 <= Self.totalOral }.count >= Self.totalOral
     }
 
     /// 口语阶段真正练完：20000 句全部通过 **且** 错句二次复习（finalReview）全部完成。
@@ -794,7 +839,7 @@ final class AppModel: ObservableObject {
     }
 
     func allListenDone(_ user: User) -> Bool {
-        user.listenCompleted.count >= Self.totalListen
+        user.listenCompleted.keys.filter { $0 <= Self.totalListen }.count >= Self.totalListen
     }
 
     // MARK: - 选句（口语）

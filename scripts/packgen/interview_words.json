@@ -1,0 +1,3071 @@
+[
+ {
+  "word": "achievement",
+  "pos": [
+   "noun"
+  ],
+  "cn": "成就",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "adapt",
+  "pos": [
+   "verb"
+  ],
+  "cn": "适应",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "ambition",
+  "pos": [
+   "noun"
+  ],
+  "cn": "抱负",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "attitude",
+  "pos": [
+   "noun"
+  ],
+  "cn": "态度",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "candidate",
+  "pos": [
+   "noun"
+  ],
+  "cn": "候选人",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "career",
+  "pos": [
+   "noun"
+  ],
+  "cn": "职业",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "challenge",
+  "pos": [
+   "noun"
+  ],
+  "cn": "挑战",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "commitment",
+  "pos": [
+   "noun"
+  ],
+  "cn": "承诺",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "competence",
+  "pos": [
+   "noun"
+  ],
+  "cn": "能力",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "confidence",
+  "pos": [
+   "noun"
+  ],
+  "cn": "信心",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "conflict",
+  "pos": [
+   "noun"
+  ],
+  "cn": "冲突",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "contribute",
+  "pos": [
+   "verb"
+  ],
+  "cn": "贡献",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "cooperate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "合作",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "dedication",
+  "pos": [
+   "noun"
+  ],
+  "cn": "奉献",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "diligence",
+  "pos": [
+   "noun"
+  ],
+  "cn": "勤奋",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "efficiency",
+  "pos": [
+   "noun"
+  ],
+  "cn": "效率",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "enthusiasm",
+  "pos": [
+   "noun"
+  ],
+  "cn": "热情",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "expertise",
+  "pos": [
+   "noun"
+  ],
+  "cn": "专长",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "flexibility",
+  "pos": [
+   "noun"
+  ],
+  "cn": "灵活性",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "growth",
+  "pos": [
+   "noun"
+  ],
+  "cn": "成长",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "honesty",
+  "pos": [
+   "noun"
+  ],
+  "cn": "诚实",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "improve",
+  "pos": [
+   "verb"
+  ],
+  "cn": "改进",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "initiative",
+  "pos": [
+   "noun"
+  ],
+  "cn": "主动性",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "integrity",
+  "pos": [
+   "noun"
+  ],
+  "cn": "正直",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "leadership",
+  "pos": [
+   "noun"
+  ],
+  "cn": "领导力",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "loyalty",
+  "pos": [
+   "noun"
+  ],
+  "cn": "忠诚",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "motivate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "激励",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "opportunity",
+  "pos": [
+   "noun"
+  ],
+  "cn": "机会",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "patience",
+  "pos": [
+   "noun"
+  ],
+  "cn": "耐心",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "persistent",
+  "pos": [
+   "adj"
+  ],
+  "cn": "坚持不懈的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "potential",
+  "pos": [
+   "noun"
+  ],
+  "cn": "潜力",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "pressure",
+  "pos": [
+   "noun"
+  ],
+  "cn": "压力",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "proactive",
+  "pos": [
+   "adj"
+  ],
+  "cn": "主动的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "promotion",
+  "pos": [
+   "noun"
+  ],
+  "cn": "晋升",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "qualification",
+  "pos": [
+   "noun"
+  ],
+  "cn": "资格",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "reliable",
+  "pos": [
+   "adj"
+  ],
+  "cn": "可靠的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "resign",
+  "pos": [
+   "verb"
+  ],
+  "cn": "辞职",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "responsibility",
+  "pos": [
+   "noun"
+  ],
+  "cn": "责任",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "reward",
+  "pos": [
+   "noun"
+  ],
+  "cn": "回报",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "self-discipline",
+  "pos": [
+   "noun"
+  ],
+  "cn": "自律",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "strength",
+  "pos": [
+   "noun"
+  ],
+  "cn": "优势",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "struggle",
+  "pos": [
+   "verb"
+  ],
+  "cn": "奋斗",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "success",
+  "pos": [
+   "noun"
+  ],
+  "cn": "成功",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "talent",
+  "pos": [
+   "noun"
+  ],
+  "cn": "才能",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "teamwork",
+  "pos": [
+   "noun"
+  ],
+  "cn": "团队合作",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "weakness",
+  "pos": [
+   "noun"
+  ],
+  "cn": "弱点",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "willingness",
+  "pos": [
+   "noun"
+  ],
+  "cn": "意愿",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "workload",
+  "pos": [
+   "noun"
+  ],
+  "cn": "工作量",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "balance",
+  "pos": [
+   "verb"
+  ],
+  "cn": "平衡",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "adaptability",
+  "pos": [
+   "noun"
+  ],
+  "cn": "适应能力",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "deliver",
+  "pos": [
+   "verb"
+  ],
+  "cn": "交付",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "deadline",
+  "pos": [
+   "noun"
+  ],
+  "cn": "截止日期",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "milestone",
+  "pos": [
+   "noun"
+  ],
+  "cn": "里程碑",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "scope",
+  "pos": [
+   "noun"
+  ],
+  "cn": "范围",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "priority",
+  "pos": [
+   "noun"
+  ],
+  "cn": "优先事项",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "risk",
+  "pos": [
+   "noun"
+  ],
+  "cn": "风险",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "estimate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "估算",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "requirement",
+  "pos": [
+   "noun"
+  ],
+  "cn": "需求",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "sprint",
+  "pos": [
+   "noun"
+  ],
+  "cn": "迭代周期",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "backlog",
+  "pos": [
+   "noun"
+  ],
+  "cn": "待办列表",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "schedule",
+  "pos": [
+   "noun"
+  ],
+  "cn": "进度计划",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "budget",
+  "pos": [
+   "noun"
+  ],
+  "cn": "预算",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "resource",
+  "pos": [
+   "noun"
+  ],
+  "cn": "资源",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "progress",
+  "pos": [
+   "noun"
+  ],
+  "cn": "进展",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "blocker",
+  "pos": [
+   "noun"
+  ],
+  "cn": "阻碍",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "dependency",
+  "pos": [
+   "noun"
+  ],
+  "cn": "依赖",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "workflow",
+  "pos": [
+   "noun"
+  ],
+  "cn": "工作流程",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "coordinate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "协调",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "monitor",
+  "pos": [
+   "verb"
+  ],
+  "cn": "监控",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "review",
+  "pos": [
+   "verb"
+  ],
+  "cn": "评审",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "approve",
+  "pos": [
+   "verb"
+  ],
+  "cn": "批准",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "postpone",
+  "pos": [
+   "verb"
+  ],
+  "cn": "推迟",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "deliverable",
+  "pos": [
+   "noun"
+  ],
+  "cn": "交付物",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "criteria",
+  "pos": [
+   "noun"
+  ],
+  "cn": "标准",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "feedback",
+  "pos": [
+   "noun"
+  ],
+  "cn": "反馈",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "iterate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "迭代",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "launch",
+  "pos": [
+   "verb"
+  ],
+  "cn": "发布",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "maintain",
+  "pos": [
+   "verb"
+  ],
+  "cn": "维护",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "ownership",
+  "pos": [
+   "noun"
+  ],
+  "cn": "主人翁意识",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "outcome",
+  "pos": [
+   "noun"
+  ],
+  "cn": "结果",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "process",
+  "pos": [
+   "noun"
+  ],
+  "cn": "流程",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "quality",
+  "pos": [
+   "noun"
+  ],
+  "cn": "质量",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "quantity",
+  "pos": [
+   "noun"
+  ],
+  "cn": "数量",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "target",
+  "pos": [
+   "noun"
+  ],
+  "cn": "目标",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "timeline",
+  "pos": [
+   "noun"
+  ],
+  "cn": "时间线",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "trade-off",
+  "pos": [
+   "noun"
+  ],
+  "cn": "取舍",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "version",
+  "pos": [
+   "noun"
+  ],
+  "cn": "版本",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "efficient",
+  "pos": [
+   "adj"
+  ],
+  "cn": "高效的",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "urgent",
+  "pos": [
+   "adj"
+  ],
+  "cn": "紧急的",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "flexible",
+  "pos": [
+   "adj"
+  ],
+  "cn": "灵活的",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "practical",
+  "pos": [
+   "adj"
+  ],
+  "cn": "务实的",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "feasible",
+  "pos": [
+   "adj"
+  ],
+  "cn": "可行的",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "sustainable",
+  "pos": [
+   "adj"
+  ],
+  "cn": "可持续的",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "scalable",
+  "pos": [
+   "adj"
+  ],
+  "cn": "可扩展的",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "robust",
+  "pos": [
+   "adj"
+  ],
+  "cn": "健壮的",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "algorithm",
+  "pos": [
+   "noun"
+  ],
+  "cn": "算法",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "architecture",
+  "pos": [
+   "noun"
+  ],
+  "cn": "架构",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "deploy",
+  "pos": [
+   "verb"
+  ],
+  "cn": "部署",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "debug",
+  "pos": [
+   "verb"
+  ],
+  "cn": "调试",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "refactor",
+  "pos": [
+   "verb"
+  ],
+  "cn": "重构",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "optimize",
+  "pos": [
+   "verb"
+  ],
+  "cn": "优化",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "latency",
+  "pos": [
+   "noun"
+  ],
+  "cn": "延迟",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "throughput",
+  "pos": [
+   "noun"
+  ],
+  "cn": "吞吐量",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "bandwidth",
+  "pos": [
+   "noun"
+  ],
+  "cn": "带宽",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "cache",
+  "pos": [
+   "noun"
+  ],
+  "cn": "缓存",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "cluster",
+  "pos": [
+   "noun"
+  ],
+  "cn": "集群",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "compile",
+  "pos": [
+   "verb"
+  ],
+  "cn": "编译",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "framework",
+  "pos": [
+   "noun"
+  ],
+  "cn": "框架",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "interface",
+  "pos": [
+   "noun"
+  ],
+  "cn": "接口",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "module",
+  "pos": [
+   "noun"
+  ],
+  "cn": "模块",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "component",
+  "pos": [
+   "noun"
+  ],
+  "cn": "组件",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "service",
+  "pos": [
+   "noun"
+  ],
+  "cn": "服务",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "database",
+  "pos": [
+   "noun"
+  ],
+  "cn": "数据库",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "query",
+  "pos": [
+   "noun"
+  ],
+  "cn": "查询",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "schema",
+  "pos": [
+   "noun"
+  ],
+  "cn": "数据库结构",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "index",
+  "pos": [
+   "noun"
+  ],
+  "cn": "索引",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "transaction",
+  "pos": [
+   "noun"
+  ],
+  "cn": "事务",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "migration",
+  "pos": [
+   "noun"
+  ],
+  "cn": "迁移",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "configuration",
+  "pos": [
+   "noun"
+  ],
+  "cn": "配置",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "repository",
+  "pos": [
+   "noun"
+  ],
+  "cn": "代码仓库",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "commit",
+  "pos": [
+   "verb"
+  ],
+  "cn": "提交",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "branch",
+  "pos": [
+   "noun"
+  ],
+  "cn": "分支",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "merge",
+  "pos": [
+   "verb"
+  ],
+  "cn": "合并",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "concurrent",
+  "pos": [
+   "adj"
+  ],
+  "cn": "并发的",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "asynchronous",
+  "pos": [
+   "adj"
+  ],
+  "cn": "异步的",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "integration",
+  "pos": [
+   "noun"
+  ],
+  "cn": "集成",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "test",
+  "pos": [
+   "verb"
+  ],
+  "cn": "测试",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "verify",
+  "pos": [
+   "verb"
+  ],
+  "cn": "验证",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "assert",
+  "pos": [
+   "verb"
+  ],
+  "cn": "断言",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "exception",
+  "pos": [
+   "noun"
+  ],
+  "cn": "异常",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "logging",
+  "pos": [
+   "noun"
+  ],
+  "cn": "日志记录",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "trace",
+  "pos": [
+   "verb"
+  ],
+  "cn": "追踪",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "metric",
+  "pos": [
+   "noun"
+  ],
+  "cn": "指标",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "benchmark",
+  "pos": [
+   "noun"
+  ],
+  "cn": "基准测试",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "profile",
+  "pos": [
+   "verb"
+  ],
+  "cn": "性能分析",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "scalability",
+  "pos": [
+   "noun"
+  ],
+  "cn": "可扩展性",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "availability",
+  "pos": [
+   "noun"
+  ],
+  "cn": "可用性",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "reliability",
+  "pos": [
+   "noun"
+  ],
+  "cn": "可靠性",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "consistency",
+  "pos": [
+   "noun"
+  ],
+  "cn": "一致性",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "security",
+  "pos": [
+   "noun"
+  ],
+  "cn": "安全性",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "encryption",
+  "pos": [
+   "noun"
+  ],
+  "cn": "加密",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "authentication",
+  "pos": [
+   "noun"
+  ],
+  "cn": "身份验证",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "authorization",
+  "pos": [
+   "noun"
+  ],
+  "cn": "授权",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "protocol",
+  "pos": [
+   "noun"
+  ],
+  "cn": "协议",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "endpoint",
+  "pos": [
+   "noun"
+  ],
+  "cn": "端点",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "gateway",
+  "pos": [
+   "noun"
+  ],
+  "cn": "网关",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "payload",
+  "pos": [
+   "noun"
+  ],
+  "cn": "载荷",
+  "exchange": {},
+  "category": "tech"
+ },
+ {
+  "word": "dataset",
+  "pos": [
+   "noun"
+  ],
+  "cn": "数据集",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "model",
+  "pos": [
+   "noun"
+  ],
+  "cn": "模型",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "training",
+  "pos": [
+   "noun"
+  ],
+  "cn": "训练",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "inference",
+  "pos": [
+   "noun"
+  ],
+  "cn": "推理",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "accuracy",
+  "pos": [
+   "noun"
+  ],
+  "cn": "准确率",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "precision",
+  "pos": [
+   "noun"
+  ],
+  "cn": "精确率",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "recall",
+  "pos": [
+   "noun"
+  ],
+  "cn": "召回率",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "feature",
+  "pos": [
+   "noun"
+  ],
+  "cn": "特征",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "label",
+  "pos": [
+   "noun"
+  ],
+  "cn": "标签",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "sample",
+  "pos": [
+   "noun"
+  ],
+  "cn": "样本",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "corpus",
+  "pos": [
+   "noun"
+  ],
+  "cn": "语料库",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "embedding",
+  "pos": [
+   "noun"
+  ],
+  "cn": "向量表示",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "parameter",
+  "pos": [
+   "noun"
+  ],
+  "cn": "参数",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "hyperparameter",
+  "pos": [
+   "noun"
+  ],
+  "cn": "超参数",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "gradient",
+  "pos": [
+   "noun"
+  ],
+  "cn": "梯度",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "convergence",
+  "pos": [
+   "noun"
+  ],
+  "cn": "收敛",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "overfitting",
+  "pos": [
+   "noun"
+  ],
+  "cn": "过拟合",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "regularization",
+  "pos": [
+   "noun"
+  ],
+  "cn": "正则化",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "fine-tune",
+  "pos": [
+   "verb"
+  ],
+  "cn": "微调",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "prompt",
+  "pos": [
+   "noun"
+  ],
+  "cn": "提示词",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "token",
+  "pos": [
+   "noun"
+  ],
+  "cn": "词元",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "context",
+  "pos": [
+   "noun"
+  ],
+  "cn": "上下文",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "hallucination",
+  "pos": [
+   "noun"
+  ],
+  "cn": "幻觉",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "evaluation",
+  "pos": [
+   "noun"
+  ],
+  "cn": "评估",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "baseline",
+  "pos": [
+   "noun"
+  ],
+  "cn": "基线",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "pipeline",
+  "pos": [
+   "noun"
+  ],
+  "cn": "流水线",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "annotation",
+  "pos": [
+   "noun"
+  ],
+  "cn": "标注",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "augmentation",
+  "pos": [
+   "noun"
+  ],
+  "cn": "数据增强",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "classifier",
+  "pos": [
+   "noun"
+  ],
+  "cn": "分类器",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "regression",
+  "pos": [
+   "noun"
+  ],
+  "cn": "回归",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "neural",
+  "pos": [
+   "adj"
+  ],
+  "cn": "神经的",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "statistical",
+  "pos": [
+   "adj"
+  ],
+  "cn": "统计的",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "probabilistic",
+  "pos": [
+   "adj"
+  ],
+  "cn": "概率的",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "semantic",
+  "pos": [
+   "adj"
+  ],
+  "cn": "语义的",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "synthetic",
+  "pos": [
+   "adj"
+  ],
+  "cn": "合成的",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "supervised",
+  "pos": [
+   "adj"
+  ],
+  "cn": "监督式的",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "automatic",
+  "pos": [
+   "adj"
+  ],
+  "cn": "自动的",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "vector",
+  "pos": [
+   "noun"
+  ],
+  "cn": "向量",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "matrix",
+  "pos": [
+   "noun"
+  ],
+  "cn": "矩阵",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "compute",
+  "pos": [
+   "verb"
+  ],
+  "cn": "计算",
+  "exchange": {},
+  "category": "ai"
+ },
+ {
+  "word": "align",
+  "pos": [
+   "verb"
+  ],
+  "cn": "对齐",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "clarify",
+  "pos": [
+   "verb"
+  ],
+  "cn": "澄清",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "escalate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "上报升级",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "negotiate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "协商",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "present",
+  "pos": [
+   "verb"
+  ],
+  "cn": "陈述",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "persuade",
+  "pos": [
+   "verb"
+  ],
+  "cn": "说服",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "propose",
+  "pos": [
+   "verb"
+  ],
+  "cn": "提议",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "recommend",
+  "pos": [
+   "verb"
+  ],
+  "cn": "建议",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "summarize",
+  "pos": [
+   "verb"
+  ],
+  "cn": "总结",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "confirm",
+  "pos": [
+   "verb"
+  ],
+  "cn": "确认",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "communicate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "沟通",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "stakeholder",
+  "pos": [
+   "noun"
+  ],
+  "cn": "相关方",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "consensus",
+  "pos": [
+   "noun"
+  ],
+  "cn": "共识",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "colleague",
+  "pos": [
+   "noun"
+  ],
+  "cn": "同事",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "meeting",
+  "pos": [
+   "noun"
+  ],
+  "cn": "会议",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "agenda",
+  "pos": [
+   "noun"
+  ],
+  "cn": "议程",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "minutes",
+  "pos": [
+   "noun"
+  ],
+  "cn": "会议纪要",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "proposal",
+  "pos": [
+   "noun"
+  ],
+  "cn": "提案",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "concern",
+  "pos": [
+   "noun"
+  ],
+  "cn": "顾虑",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "expectation",
+  "pos": [
+   "noun"
+  ],
+  "cn": "期望",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "objective",
+  "pos": [
+   "noun"
+  ],
+  "cn": "目标",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "mission",
+  "pos": [
+   "noun"
+  ],
+  "cn": "使命",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "strategy",
+  "pos": [
+   "noun"
+  ],
+  "cn": "策略",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "tactic",
+  "pos": [
+   "noun"
+  ],
+  "cn": "战术",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "vision",
+  "pos": [
+   "noun"
+  ],
+  "cn": "远景",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "insight",
+  "pos": [
+   "noun"
+  ],
+  "cn": "洞察",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "opinion",
+  "pos": [
+   "noun"
+  ],
+  "cn": "意见",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "discussion",
+  "pos": [
+   "noun"
+  ],
+  "cn": "讨论",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "debate",
+  "pos": [
+   "noun"
+  ],
+  "cn": "辩论",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "agreement",
+  "pos": [
+   "noun"
+  ],
+  "cn": "协议",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "disagreement",
+  "pos": [
+   "noun"
+  ],
+  "cn": "分歧",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "support",
+  "pos": [
+   "verb"
+  ],
+  "cn": "支持",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "oppose",
+  "pos": [
+   "verb"
+  ],
+  "cn": "反对",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "respect",
+  "pos": [
+   "verb"
+  ],
+  "cn": "尊重",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "trust",
+  "pos": [
+   "verb"
+  ],
+  "cn": "信任",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "appreciate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "感激",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "excuse",
+  "pos": [
+   "verb"
+  ],
+  "cn": "谅解",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "explain",
+  "pos": [
+   "verb"
+  ],
+  "cn": "解释",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "describe",
+  "pos": [
+   "verb"
+  ],
+  "cn": "描述",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "mention",
+  "pos": [
+   "verb"
+  ],
+  "cn": "提及",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "respond",
+  "pos": [
+   "verb"
+  ],
+  "cn": "回应",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "reply",
+  "pos": [
+   "verb"
+  ],
+  "cn": "回复",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "announce",
+  "pos": [
+   "verb"
+  ],
+  "cn": "宣布",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "inform",
+  "pos": [
+   "verb"
+  ],
+  "cn": "通知",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "remind",
+  "pos": [
+   "verb"
+  ],
+  "cn": "提醒",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "persuasive",
+  "pos": [
+   "adj"
+  ],
+  "cn": "有说服力的",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "transparent",
+  "pos": [
+   "adj"
+  ],
+  "cn": "透明的",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "constructive",
+  "pos": [
+   "adj"
+  ],
+  "cn": "建设性的",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "diplomatic",
+  "pos": [
+   "adj"
+  ],
+  "cn": "圆融的",
+  "exchange": {},
+  "category": "comm"
+ },
+ {
+  "word": "absolve",
+  "pos": [
+   "verb"
+  ],
+  "cn": "免除",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "accomplish",
+  "pos": [
+   "verb"
+  ],
+  "cn": "完成",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "accountable",
+  "pos": [
+   "adj"
+  ],
+  "cn": "负责的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "accurate",
+  "pos": [
+   "adj"
+  ],
+  "cn": "准确的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "advance",
+  "pos": [
+   "verb"
+  ],
+  "cn": "进步",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "ambitious",
+  "pos": [
+   "adj"
+  ],
+  "cn": "有雄心的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "anticipate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "预料",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "appraisal",
+  "pos": [
+   "noun"
+  ],
+  "cn": "绩效评估",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "aptitude",
+  "pos": [
+   "noun"
+  ],
+  "cn": "天资",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "aspire",
+  "pos": [
+   "verb"
+  ],
+  "cn": "渴望",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "assess",
+  "pos": [
+   "verb"
+  ],
+  "cn": "评估",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "assign",
+  "pos": [
+   "verb"
+  ],
+  "cn": "分配",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "attain",
+  "pos": [
+   "verb"
+  ],
+  "cn": "达到",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "capable",
+  "pos": [
+   "adj"
+  ],
+  "cn": "有能力的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "certificate",
+  "pos": [
+   "noun"
+  ],
+  "cn": "证书",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "coachable",
+  "pos": [
+   "adj"
+  ],
+  "cn": "可培养的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "collaborate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "协作",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "compensate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "补偿",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "competent",
+  "pos": [
+   "adj"
+  ],
+  "cn": "称职的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "comprehensive",
+  "pos": [
+   "adj"
+  ],
+  "cn": "全面的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "conscientious",
+  "pos": [
+   "adj"
+  ],
+  "cn": "认真的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "credible",
+  "pos": [
+   "adj"
+  ],
+  "cn": "可信的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "cultivate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "培养",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "curious",
+  "pos": [
+   "adj"
+  ],
+  "cn": "好奇的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "determined",
+  "pos": [
+   "adj"
+  ],
+  "cn": "坚定的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "devote",
+  "pos": [
+   "verb"
+  ],
+  "cn": "投入",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "diligent",
+  "pos": [
+   "adj"
+  ],
+  "cn": "勤勉的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "disciplined",
+  "pos": [
+   "adj"
+  ],
+  "cn": "有纪律的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "dynamic",
+  "pos": [
+   "adj"
+  ],
+  "cn": "有活力的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "earnest",
+  "pos": [
+   "adj"
+  ],
+  "cn": "认真的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "employ",
+  "pos": [
+   "verb"
+  ],
+  "cn": "雇用",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "evaluate",
+  "pos": [
+   "verb"
+  ],
+  "cn": "评价",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "excel",
+  "pos": [
+   "verb"
+  ],
+  "cn": "擅长",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "experienced",
+  "pos": [
+   "adj"
+  ],
+  "cn": "有经验的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "fulfill",
+  "pos": [
+   "verb"
+  ],
+  "cn": "履行",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "grateful",
+  "pos": [
+   "adj"
+  ],
+  "cn": "感激的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "hardworking",
+  "pos": [
+   "adj"
+  ],
+  "cn": "勤奋的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "honest",
+  "pos": [
+   "adj"
+  ],
+  "cn": "诚实的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "hopeful",
+  "pos": [
+   "adj"
+  ],
+  "cn": "有希望的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "humble",
+  "pos": [
+   "adj"
+  ],
+  "cn": "谦逊的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "impress",
+  "pos": [
+   "verb"
+  ],
+  "cn": "留下印象",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "independent",
+  "pos": [
+   "adj"
+  ],
+  "cn": "独立的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "innovative",
+  "pos": [
+   "adj"
+  ],
+  "cn": "创新的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "insist",
+  "pos": [
+   "verb"
+  ],
+  "cn": "坚持",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "interview",
+  "pos": [
+   "noun"
+  ],
+  "cn": "面试",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "interviewer",
+  "pos": [
+   "noun"
+  ],
+  "cn": "面试官",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "interviewee",
+  "pos": [
+   "noun"
+  ],
+  "cn": "面试者",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "judgement",
+  "pos": [
+   "noun"
+  ],
+  "cn": "判断力",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "lifelong",
+  "pos": [
+   "adj"
+  ],
+  "cn": "终身的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "manage",
+  "pos": [
+   "verb"
+  ],
+  "cn": "管理",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "mature",
+  "pos": [
+   "adj"
+  ],
+  "cn": "成熟的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "modest",
+  "pos": [
+   "adj"
+  ],
+  "cn": "谦虚的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "optimistic",
+  "pos": [
+   "adj"
+  ],
+  "cn": "乐观的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "organize",
+  "pos": [
+   "verb"
+  ],
+  "cn": "组织",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "outstanding",
+  "pos": [
+   "adj"
+  ],
+  "cn": "杰出的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "overcome",
+  "pos": [
+   "verb"
+  ],
+  "cn": "克服",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "perform",
+  "pos": [
+   "verb"
+  ],
+  "cn": "表现",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "positive",
+  "pos": [
+   "adj"
+  ],
+  "cn": "积极的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "professional",
+  "pos": [
+   "adj"
+  ],
+  "cn": "专业的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "punctual",
+  "pos": [
+   "adj"
+  ],
+  "cn": "准时的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "qualify",
+  "pos": [
+   "verb"
+  ],
+  "cn": "取得资格",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "recruit",
+  "pos": [
+   "verb"
+  ],
+  "cn": "招募",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "reflective",
+  "pos": [
+   "adj"
+  ],
+  "cn": "善于反思的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "resilient",
+  "pos": [
+   "adj"
+  ],
+  "cn": "有韧性的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "resolve",
+  "pos": [
+   "verb"
+  ],
+  "cn": "解决",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "responsible",
+  "pos": [
+   "adj"
+  ],
+  "cn": "负责任的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "resume",
+  "pos": [
+   "noun"
+  ],
+  "cn": "简历",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "salary",
+  "pos": [
+   "noun"
+  ],
+  "cn": "薪水",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "sincere",
+  "pos": [
+   "adj"
+  ],
+  "cn": "真诚的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "skillful",
+  "pos": [
+   "adj"
+  ],
+  "cn": "熟练的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "sociable",
+  "pos": [
+   "adj"
+  ],
+  "cn": "善交际的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "specialize",
+  "pos": [
+   "verb"
+  ],
+  "cn": "专攻",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "stability",
+  "pos": [
+   "noun"
+  ],
+  "cn": "稳定性",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "steady",
+  "pos": [
+   "adj"
+  ],
+  "cn": "稳重的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "supervise",
+  "pos": [
+   "verb"
+  ],
+  "cn": "监督",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "thrive",
+  "pos": [
+   "verb"
+  ],
+  "cn": "茁壮成长",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "tolerant",
+  "pos": [
+   "adj"
+  ],
+  "cn": "宽容的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "trained",
+  "pos": [
+   "adj"
+  ],
+  "cn": "受过训练的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "versatile",
+  "pos": [
+   "adj"
+  ],
+  "cn": "多才多艺的",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "vocation",
+  "pos": [
+   "noun"
+  ],
+  "cn": "职业",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "welfare",
+  "pos": [
+   "noun"
+  ],
+  "cn": "福利",
+  "exchange": {},
+  "category": "hr"
+ },
+ {
+  "word": "agile",
+  "pos": [
+   "adj"
+  ],
+  "cn": "敏捷的",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "audit",
+  "pos": [
+   "verb"
+  ],
+  "cn": "审计",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "breakdown",
+  "pos": [
+   "noun"
+  ],
+  "cn": "分解",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "checklist",
+  "pos": [
+   "noun"
+  ],
+  "cn": "检查清单",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "contingency",
+  "pos": [
+   "noun"
+  ],
+  "cn": "应急方案",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "crunch",
+  "pos": [
+   "noun"
+  ],
+  "cn": "赶工期",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "delivery",
+  "pos": [
+   "noun"
+  ],
+  "cn": "交付",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "enhance",
+  "pos": [
+   "verb"
+  ],
+  "cn": "增强",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "execute",
+  "pos": [
+   "verb"
+  ],
+  "cn": "执行",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "extension",
+  "pos": [
+   "noun"
+  ],
+  "cn": "延期",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "finalize",
+  "pos": [
+   "verb"
+  ],
+  "cn": "定稿",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "forecast",
+  "pos": [
+   "verb"
+  ],
+  "cn": "预测",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "handover",
+  "pos": [
+   "noun"
+  ],
+  "cn": "交接",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "kickoff",
+  "pos": [
+   "noun"
+  ],
+  "cn": "启动会",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "overrun",
+  "pos": [
+   "verb"
+  ],
+  "cn": "超支",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "phase",
+  "pos": [
+   "noun"
+  ],
+  "cn": "阶段",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "planning",
+  "pos": [
+   "noun"
+  ],
+  "cn": "规划",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "prototype",
+  "pos": [
+   "noun"
+  ],
+  "cn": "原型",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "retrospective",
+  "pos": [
+   "noun"
+  ],
+  "cn": "回顾会",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "rollout",
+  "pos": [
+   "noun"
+  ],
+  "cn": "推广",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "status",
+  "pos": [
+   "noun"
+  ],
+  "cn": "状态",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "tangible",
+  "pos": [
+   "adj"
+  ],
+  "cn": "可衡量的",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "task",
+  "pos": [
+   "noun"
+  ],
+  "cn": "任务",
+  "exchange": {},
+  "category": "project"
+ },
+ {
+  "word": "timebox",
+  "pos": [
+   "verb"
+  ],
+  "cn": "限定时间",
+  "exchange": {},
+  "category": "project"
+ }
+]

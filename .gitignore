@@ -14,3 +14,7 @@ mobile/native-swiftui/OralExpress.xcodeproj/project.xcworkspace/xcuserdata/
 
 backups/
 *.log
+
+# 题库生成工具：中间词源（体积大，可重新下载）
+scripts/packgen/ecdict.csv
+scripts/packgen/__pycache__/

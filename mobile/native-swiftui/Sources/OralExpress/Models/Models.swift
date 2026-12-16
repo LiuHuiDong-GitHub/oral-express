@@ -36,6 +36,8 @@ struct SentencePack: Codable {
 struct CloudSyncState: Codable {
     /// 有本地变更、尚未成功提交到云端的用户 id
     var dirtyUserIds: [String] = []
+    /// 题库改版后需要把「已清空的进度」强制覆盖到云端，此期间绝不拉取旧进度
+    var pendingReset: Bool = false
     /// 上次同步动作："push"（退出提交）/ "pull"（启动拉取）
     var lastAction: String?
     /// 上次同步结果："ok" / "failed"
@@ -491,20 +493,27 @@ struct User: Codable, Identifiable, Hashable {
 struct AppState: Codable {
     var currentUserId: String?
     var users: [User]
+    /// 题库版本：题库重编后旧进度（id 已错位）必须作废
+    var packVersion: Int
 
-    static let empty = AppState(currentUserId: nil, users: [])
+    /// 当前题库版本（口语 15000 / 听力 10000 的阶梯题库）
+    static let currentPackVersion = 2
 
-    init(currentUserId: String?, users: [User]) {
+    static let empty = AppState(currentUserId: nil, users: [], packVersion: currentPackVersion)
+
+    init(currentUserId: String?, users: [User], packVersion: Int = AppState.currentPackVersion) {
         self.currentUserId = currentUserId
         self.users = users
+        self.packVersion = packVersion
     }
 
-    private enum CodingKeys: String, CodingKey { case currentUserId, users }
+    private enum CodingKeys: String, CodingKey { case currentUserId, users, packVersion }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         currentUserId = try? c.decode(String.self, forKey: .currentUserId)
         users = (try? c.decode([User].self, forKey: .users)) ?? []
+        packVersion = (try? c.decode(Int.self, forKey: .packVersion)) ?? 1
     }
 }
 
