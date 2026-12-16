@@ -89,7 +89,10 @@ final class CloudService {
     func push(user: User) async -> String? {
         guard let url = tableURL else { return nil }
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        components?.queryItems = [URLQueryItem(name: "on_conflict", value: "user_name")]
+        components?.queryItems = [
+            URLQueryItem(name: "on_conflict", value: "user_name"),
+            URLQueryItem(name: "select", value: "updated_at")
+        ]
         guard let finalURL = components?.url else { return nil }
         var encoded = user
         let ts = Self.timestamp()
@@ -103,12 +106,20 @@ final class CloudService {
         request.httpMethod = "POST"
         request.timeoutInterval = 6
         request.httpBody = rawBody
-        headers(extra: ["Prefer": "resolution=merge-duplicates,return=minimal"])
+        headers(extra: ["Prefer": "resolution=merge-duplicates,return=representation"])
             .forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
 
-        guard let (_, response) = try? await session.data(for: request),
+        guard let (data, response) = try? await session.data(for: request),
               let http = response as? HTTPURLResponse else { return nil }
-        return (200..<300).contains(http.statusCode) ? ts : nil
+        guard (200..<300).contains(http.statusCode) else { return nil }
+
+        // 优先取服务端写入的 updated_at（数据库触发器生成，避免设备时钟漂移）；
+        // 若触发器尚未装配，则回退本地生成的时间戳。
+        if let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]],
+           let updatedAt = arr.first?["updated_at"] as? String, !updatedAt.isEmpty {
+            return updatedAt
+        }
+        return ts
     }
 
     // MARK: - 批量同步（减少往返 + 跳过未变化用户）

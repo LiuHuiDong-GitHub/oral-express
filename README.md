@@ -71,6 +71,7 @@ xcodebuild -project OralExpress.xcodeproj -scheme OralExpressApp \
 | 云端/本地时间格式不同（`Z` vs `+00:00`） | 时间戳一律按 `Date` 比较，不再比字符串 |
 | 回到前台同步时打断正在作答的句子 | 录音/等待结果时不换句，只更新数据，下次渲染自然生效 |
 | 启动与回前台重复触发同步 | 串行闸门 + 3 秒去抖，请求排队不丢失也不重复 |
+| 设备时钟不准导致"谁更新"判断出错 | 提交后用响应回读服务端 `updated_at` 作为基准；配合 `supabase/updated_at_server_time.sql` 让列值完全由数据库 `now()` 生成 |
 
 ## 题库与句本
 
