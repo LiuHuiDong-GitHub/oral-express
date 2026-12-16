@@ -93,6 +93,24 @@ function copyResources() {
       console.warn(`缺少题库: ${from}`);
     }
   }
+  ensureLaunchBackgroundColor();
+}
+
+// 启动屏背景色（纸色 #F3EEE4），与首屏同色，消除启动瞬间的白屏闪烁
+function ensureLaunchBackgroundColor() {
+  const dir = path.join(resourcesRoot, 'Assets.xcassets', 'LaunchBackground.colorset');
+  ensureDir(dir);
+  const contents = {
+    colors: [{
+      color: {
+        'color-space': 'srgb',
+        components: { alpha: '1.000', blue: '0.894', green: '0.933', red: '0.953' }
+      },
+      idiom: 'universal'
+    }],
+    info: { author: 'xcode', version: 1 }
+  };
+  fs.writeFileSync(path.join(dir, 'Contents.json'), JSON.stringify(contents, null, 2) + '\n');
 }
 
 // ---------- 3. 生成 App 图标 ----------
