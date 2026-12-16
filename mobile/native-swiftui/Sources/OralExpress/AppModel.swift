@@ -60,6 +60,8 @@ final class AppModel: ObservableObject {
     @Published var awaitingNext = false
     @Published var coversOn = false
     @Published var showMarking = false
+    /// 当前口语句子在本轮呈现中说错的次数：第 1 次只留中文提示，第 2 次起揭示英文原句
+    @Published private(set) var oralWrongCount = 0
 
     @Published var showDrawer = false
     @Published var showSetup = false
@@ -78,8 +80,10 @@ final class AppModel: ObservableObject {
     // MARK: - 生命周期
 
     init() {
+        BootTrace.mark("AppModel.init 入口")
         // 首帧只做毫秒级的本地状态读取；题库解析延后到视图出现后由 startAsyncBoot 触发
         prepareLocalState()
+        BootTrace.mark("本地状态就绪（state.json 已读取）")
     }
 
     /// 视图出现后调用：后台解析题库并完成启动收尾（幂等，可安全重复调用）。
@@ -106,18 +110,14 @@ final class AppModel: ObservableObject {
     private func startLoadingSentences() {
         guard sentences.isEmpty else { return }
         isLoadingSentences = true
+        BootTrace.mark("开始加载题库（后台线程）")
         Task.detached(priority: .userInitiated) {
-            #if DEBUG
-            let t0 = CFAbsoluteTimeGetCurrent()
-            #endif
             let pack = AppStorage.shared.loadSentencePackFast(name: "sentences")
+            BootTrace.mark("题库解码完成（后台线程）")
             await MainActor.run {
                 if let pack { self.sentences = pack.sentences }
                 self.isLoadingSentences = false
-                #if DEBUG
-                let ms = (CFAbsoluteTimeGetCurrent() - t0) * 1000
-                print(String(format: "[Boot] 题库就绪 +%.0fms（%d 句）", ms, pack?.sentences.count ?? 0))
-                #endif
+                BootTrace.mark("题库已注入主线程（\(pack?.sentences.count ?? 0) 句）")
                 self.finishBoot()
             }
         }
@@ -148,6 +148,7 @@ final class AppModel: ObservableObject {
         }
         persist()
         renderSentence()
+        BootTrace.mark("首屏内容渲染完成（当前句已就绪）")
 
 #if DEBUG
         showDrawer = ProcessInfo.processInfo.environment["OE_SHOW_DRAWER"] == "1"
@@ -164,15 +165,23 @@ final class AppModel: ObservableObject {
     private func applyDebugPhaseOverrideIfNeeded() {
         let env = ProcessInfo.processInfo.environment
         if env["OE_SHOW_DRAWER"] == "1" { showDrawer = true }
+        if env["OE_FAKE_ORAL_WRONG"] == "1" {
+            // 模拟口语第 2 次说错：应显示中文 + 英文原句
+            oralWrongCount = 2
+            coversOn = false
+        }
         guard env["OE_FORCE_LISTEN"] == "1", currentUser != nil else { return }
         phase = .listening
         updateUser { $0.phase = "listening" }
         persist()
         renderListenSentence()
         if env["OE_FAKE_FEEDBACK"] == "1" {
-            correctionText = "They need this website."
-            altsText = "They want this website. / They require this site."
-            hintText = "错句复习"
+            // 模拟听力答错后的真实展示：不揭示中英文原句，仅提示重试
+            coversOn = true
+            correctionText = ""
+            altsText = ""
+            markedTextPlain = ""
+            hintText = "再听一遍，按原句复述"
         }
     }
 #endif
@@ -242,7 +251,12 @@ final class AppModel: ObservableObject {
     func syncOnBoot() async {
         guard Keys.hasSupabase, NetworkMonitor.shared.isOnline else { return }
         guard let user = currentUser else { return }
-        guard case .found(let remote) = await CloudService.shared.pull(name: user.name) else { return }
+        BootTrace.mark("云端同步开始（不阻塞首屏）")
+        guard case .found(let remote) = await CloudService.shared.pull(name: user.name) else {
+            BootTrace.mark("云端同步结束（无远端数据）")
+            return
+        }
+        BootTrace.mark("云端同步结束（已取回远端进度）")
         let merged = CloudService.shared.merge(local: user, remote: remote)
         let grew = merged.completed.count > user.completed.count
             || merged.corrected.count > user.corrected.count
@@ -373,7 +387,8 @@ final class AppModel: ObservableObject {
             hintText = ""
         }
         awaitingNext = false
-        // 口语练习遮住英文原句：只看中文提示说出英文，只有说对了才揭示原句
+        // 口语练习：新句重置说错计数，先只显示中文；说对才揭示英文原句
+        oralWrongCount = 0
         coversOn = true
         AudioService.shared.warmUp()
     }
@@ -730,8 +745,9 @@ final class AppModel: ObservableObject {
         user.lastErrors[sentence.id] = result.markedText
         replaceUser(user)
         persist()
-        // 说错时不揭示原句、也不显示对错标记版，只给纠正建议和重试提示
-        coversOn = true
+        // 口语说错：第 1 次只留中文提示；从第 2 次起显示英文原句 + 中文提示
+        oralWrongCount += 1
+        coversOn = oralWrongCount < 2
         showMarking = false
         correctionText = result.correction
         markedSegments = []
@@ -797,13 +813,14 @@ final class AppModel: ObservableObject {
         markListenWrong(&user, sentence: sentence, spoken: spoken, markedText: result.markedText)
         replaceUser(user)
         persist()
+        // 未通过前不揭示中英文原句：听力答错只提示重试，答对才显示原句并进入下一句
         coversOn = true
-        showMarking = true
-        correctionText = result.correction
+        showMarking = false
+        correctionText = ""
         markedSegments = []
-        markedTextPlain = result.markedText
+        markedTextPlain = ""
         altsText = ""
-        hintText = result.comment.isEmpty ? "请再试一次，练到通过才继续" : result.comment
+        hintText = result.comment.isEmpty ? "再听一遍，按原句复述" : result.comment
     }
 
     private func markListenWrong(_ user: inout User, sentence: Sentence, spoken: String, markedText: String) {

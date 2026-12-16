@@ -57,7 +57,9 @@ final class AudioService {
         lock.unlock()
         guard !running else { return }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            BootTrace.mark("音频引擎预热开始")
             _ = self?.startEngineIfNeeded()
+            BootTrace.mark("音频引擎预热完成")
         }
     }
 

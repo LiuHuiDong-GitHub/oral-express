@@ -60,9 +60,11 @@ final class AppStorage {
         if let data = try? Data(contentsOf: cacheURL, options: .mappedIfSafe),
            let cached = try? PropertyListDecoder().decode(CachedPack.self, from: data),
            cached.build == build {
+            BootTrace.mark("题库二进制缓存命中（\(name)）")
             return SentencePack(version: cached.version, total: cached.total, sentences: cached.sentences)
         }
 
+        BootTrace.mark("题库缓存未命中，开始解析 JSON（\(name)）")
         guard let pack = loadSentencePack(name: name) else { return nil }
         let cached = CachedPack(build: build,
                                version: pack.version,
@@ -71,6 +73,7 @@ final class AppStorage {
         if let encoded = try? PropertyListEncoder().encode(cached) {
             try? encoded.write(to: cacheURL, options: .atomic)
         }
+        BootTrace.mark("JSON 解析完成并写入二进制缓存（\(name)）")
         return pack
     }
 

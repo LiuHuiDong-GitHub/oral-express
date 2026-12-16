@@ -79,6 +79,7 @@ struct ContentView: View {
         .overlay { loadingView }
         .overlay { phaseModal }
         .onAppear {
+            BootTrace.mark("首帧 onAppear（视图已挂载）")
             AudioService.shared.activateSession()
             AudioService.shared.warmUp()
             model.startAsyncBoot()
@@ -160,7 +161,8 @@ struct ContentView: View {
                 }
             }
             .frame(width: w)
-            .offset(y: h - micBottom - 12)
+            // 交互提示再下移一个文字行高（约 1.35 倍字号）
+            .offset(y: h - micBottom - 12 + (isPhone ? 16 : 14))
 
             // --- 听力：整片句子区点一下即复播（原来那个喇叭按钮已移除）---
             if isListen, model.currentSentence != nil {
@@ -223,8 +225,8 @@ struct ContentView: View {
             Color.clear.frame(width: 32)
         }
         .padding(.horizontal, 16)
-        // 条高 = 账号头像高度(32) + 头像高度的 2%，内容垂直居中 → 上下间距一致
-        .frame(height: 32 * 1.02)
+        // 条高 = 账号头像高度(32) + 头像高度的 2% + 上下各 2pt 内边距，内容垂直居中 → 上下间距一致
+        .frame(height: 32 * 1.02 + 4)
     }
 
     private func formatPercent(_ pct: Double) -> String {
@@ -288,33 +290,53 @@ struct ContentView: View {
     // MARK: - 句子区
 
     private func sentenceSection(isListen: Bool, isPhone: Bool, isPad: Bool) -> some View {
-        let enSize: CGFloat = isListen ? 24 : (isPhone ? 30 : 38)
-        let zhSize: CGFloat = isListen ? 16 : (isPhone ? 18 : 22)
+        let primarySize: CGFloat = isListen ? 24 : (isPhone ? 30 : 38)
+        let secondarySize: CGFloat = isListen ? 16 : (isPhone ? 18 : 22)
         let maxTextWidth: CGFloat = isPad ? 700 : 560
-        // 练习前不显示原句：口语只留中文提示，听力中英都不显示；答完再揭示
-        let hideEn = model.coversOn
-        let hideZh = isListen && model.coversOn
+        // 英文原句是否被遮罩（口语：首次说错前 / 听力：通过前）
+        let hideEnglish = model.coversOn
 
         return VStack(spacing: 0) {
-            if !hideEn {
-                Text(model.currentSentence?.en ?? "")
-                    .font(.system(size: enSize, weight: .medium))
+            if isListen {
+                // 听力：英文原句在上（主样式），中文在下，未通过前两者都不显示
+                if !hideEnglish {
+                    Text(model.currentSentence?.en ?? "")
+                        .font(.system(size: primarySize, weight: .medium))
+                        .foregroundStyle(Color.ink)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(4)
+                        .minimumScaleFactor(0.65)
+                        .frame(maxWidth: maxTextWidth)
+
+                    Text(model.currentSentence?.zh ?? "")
+                        .font(.system(size: secondarySize))
+                        .foregroundStyle(.black)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(6)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: maxTextWidth)
+                        .padding(.top, isPhone ? 12 : 20)
+                }
+            } else {
+                // 口语：中文提示在上（主样式，始终显示），英文原句在下（次样式，遮罩时隐藏）
+                Text(model.currentSentence?.zh ?? "")
+                    .font(.system(size: primarySize, weight: .medium))
                     .foregroundStyle(Color.ink)
                     .multilineTextAlignment(.center)
-                    .lineLimit(isListen ? 4 : 2)
+                    .lineLimit(2)
                     .minimumScaleFactor(0.65)
                     .frame(maxWidth: maxTextWidth)
-            }
 
-            if !hideZh {
-                Text(model.currentSentence?.zh ?? "")
-                    .font(.system(size: zhSize))
-                    .foregroundStyle(.black)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(isListen ? 6 : 2)
-                    .minimumScaleFactor(0.7)
-                    .frame(maxWidth: maxTextWidth)
-                    .padding(.top, hideEn ? 0 : (isPhone ? 12 : 20))
+                if !hideEnglish {
+                    Text(model.currentSentence?.en ?? "")
+                        .font(.system(size: secondarySize))
+                        .foregroundStyle(.black)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: maxTextWidth)
+                        .padding(.top, isPhone ? 12 : 20)
+                }
             }
 
             Text(model.hintText)
