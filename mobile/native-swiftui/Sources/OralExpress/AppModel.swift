@@ -37,6 +37,8 @@ final class AppModel: ObservableObject {
     @Published var listenSentences: [Sentence] = []
     /// 题库仍在后台解析中（用于展示加载态而非白屏/空态）
     @Published private(set) var isLoadingSentences = false
+    /// 云端同步先于题库完成并合并了进度，待题库就绪后再渲染首屏
+    private var pendingSyncRender = false
 
     // MARK: - 当前练习状态
 
@@ -116,9 +118,12 @@ final class AppModel: ObservableObject {
     }
 
     /// 视图出现后调用：后台解析题库并完成启动收尾（幂等，可安全重复调用）。
+    /// 题库加载与云端同步两者互不依赖，此处并行启动以压缩启动等待。
     func startAsyncBoot() {
         guard !didBoot, sentences.isEmpty, !isLoadingSentences else { return }
         startLoadingSentences()
+        // 云端同步与题库解码并行：同步只依赖本地 state.json，不依赖题库，可立即启动。
+        Task { await syncOnBoot() }
     }
 
     /// 轻量启动：读 state.json（KB 级），立刻让 UI 有内容可渲染。
@@ -168,29 +173,34 @@ final class AppModel: ObservableObject {
             u.listenSessionSeq += 1
         }
 
-        if allDone(user) {
+        if oralFullyDone(user) {
             phase = .listening
             updateUser { $0.phase = "listening" }
+            // 启动即处于听力阶段：后台加载听力题库（与云端同步并行），加载完再渲染听力句
+            Task {
+                await reloadListeningPack()
+                await MainActor.run {
+                    guard self.phase == .listening, self.currentSentence == nil else { return }
+                    self.renderListenSentence()
+                }
+            }
         } else {
             phase = .oral
             updateUser { $0.phase = "oral" }
         }
         persist(false)
         renderSentence()
+        // 若云端同步已先于题库完成并合并了本地进度，此时再渲染一次，把云端最新数据呈现到首屏。
+        if pendingSyncRender {
+            pendingSyncRender = false
+            renderSentence()
+        }
         BootTrace.mark("首屏内容渲染完成（当前句已就绪）")
 
 #if DEBUG
         showDrawer = ProcessInfo.processInfo.environment["OE_SHOW_DRAWER"] == "1"
         applyDebugPhaseOverrideIfNeeded()
 #endif
-
-        // 打开软件先拉一次云端进度，保证换设备/重装后继承老项目线上数据。
-        #if DEBUG
-        // 验样模式跳过启动同步，避免云端合并触发的重渲染冲掉验样结果
-        let debugEnv = ProcessInfo.processInfo.environment
-        if debugEnv["OE_DEMO_ORAL"] != nil || debugEnv["OE_FORCE_LISTEN"] == "1" { return }
-        #endif
-        Task { await syncOnBoot() }
     }
 
     #if DEBUG
@@ -478,6 +488,13 @@ final class AppModel: ObservableObject {
         CloudService.shared.flushLogs()
     }
 
+    /// 切换用户后立即同步该用户（跳过启动时 3 秒去抖）。
+    func syncCurrentUserNow() async {
+        guard Keys.hasSupabase, NetworkMonitor.shared.isOnline, !state.users.isEmpty else { return }
+        lastSyncStartedAt = CFAbsoluteTimeGetCurrent()
+        await enqueueSync { await self.performCloudSync() }
+    }
+
     /// 回到前台/启动完成：后台把云端进度拉回本地，并更新本地暂存。
     /// 所有云端操作经串行闸门执行，不会被并发调用丢弃，也不会与提交冲突。
     func syncCloudInBackground() async {
@@ -498,7 +515,10 @@ final class AppModel: ObservableObject {
     private func performCloudSync() async {
         guard Keys.hasSupabase, NetworkMonitor.shared.isOnline, !state.users.isEmpty else { return }
         BootTrace.mark("云端同步开始（不阻塞首屏）")
-        let names = state.users.map(\.name)
+        // 只同步当前用户：进度是单条 state 记录（无法按阶段再拆分），但可避免多用户串行拉取的额外耗时；
+        // 其它用户在切换时按需同步（见 syncCurrentUserNow）。
+        guard let current = currentUser else { return }
+        let names = [current.name]
 
         // 第一步：只取 updated_at（响应极小），据此判断哪些用户需要拉取完整 state。
         guard let stamps = await CloudService.shared.pullStamps(names: names) else {
@@ -569,7 +589,7 @@ final class AppModel: ObservableObject {
         let isCurrent = state.currentUserId == localID
         state.users[index] = value
         if isCurrent {
-            phase = value.phase == "listening" && allDone(value) ? .listening : .oral
+            phase = value.phase == "listening" && oralFullyDone(value) ? .listening : .oral
             if phase == .listening && listenSentences.isEmpty {
                 Task { await loadListeningPack() }
             }
@@ -577,6 +597,11 @@ final class AppModel: ObservableObject {
         // 合并结果来自云端，不需要再标脏
         persist(false)
         guard render, isCurrent else { return }
+        // 题库尚未解码完成（同步先于题库返回）：先不渲染，等 finishBoot 渲染首屏时再补一次
+        if sentences.isEmpty {
+            pendingSyncRender = true
+            return
+        }
         // 正在答题：不要换句打断用户
         if isRecording || awaitingNext || isThinking {
             needsRenderAfterBusy = true
@@ -600,7 +625,7 @@ final class AppModel: ObservableObject {
         // 切换用户不是练习进度变更，不标记待提交
         persist(false)
         if let user = currentUser {
-            phase = user.phase == "listening" && allDone(user) ? .listening : .oral
+            phase = user.phase == "listening" && oralFullyDone(user) ? .listening : .oral
         }
         if phase == .listening && listenSentences.isEmpty {
             // 切换到听力且题库未加载：懒加载（原版切换用户时会 ensureListening）
@@ -608,6 +633,8 @@ final class AppModel: ObservableObject {
         }
         renderSentence()
         showDrawer = false
+        // 启动时只同步了当时登录的用户，切换后立即同步目标用户的云端进度
+        Task { await syncCurrentUserNow() }
     }
 
     private func loadListeningPack() async {
@@ -660,6 +687,16 @@ final class AppModel: ObservableObject {
         user.completed.count >= Self.totalOral
     }
 
+    /// 口语阶段真正练完：20000 句全部通过 **且** 错句二次复习（finalReview）全部完成。
+    /// 只用 completed 数量判断会让「错句还没复习完」的用户被提前送进听力阶段。
+    func oralFullyDone(_ user: User) -> Bool {
+        guard allDone(user) else { return false }
+        let pending = ReviewEngine.pendingFinalReview(errors: user.errors,
+                                                      lastErrors: user.lastErrors,
+                                                      finalReviewDone: user.finalReviewDone)
+        return pending.isEmpty
+    }
+
     func allListenDone(_ user: User) -> Bool {
         user.listenCompleted.count >= Self.totalListen
     }
@@ -682,7 +719,7 @@ final class AppModel: ObservableObject {
                 hintText = "正在准备题库…"
                 return
             }
-            if let user = currentUser, allDone(user) {
+            if let user = currentUser, oralFullyDone(user) {
                 hintText = "20000 句已全部通过，正在进入听力练习…"
                 Task { await enterListeningPhase() }
             } else {
