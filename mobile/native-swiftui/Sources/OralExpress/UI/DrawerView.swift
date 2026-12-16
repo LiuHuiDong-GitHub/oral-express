@@ -1,8 +1,12 @@
 //  DrawerView.swift
 //  侧边抽屉：288px，背景 #1c1814，结构与 src/index.html 的 aside#drawer 一致。
-//  「删除用户」「下一阶段」按原版 SHOW_ADVANCED_BUTTONS = false 保持隐藏。
+//  「删除用户」按原版 SHOW_ADVANCED_BUTTONS = false 保持隐藏。
+//  「下一阶段」是调试用按钮，暂不展示；需要时把 showNextStageButton 改回 true 即可。
 
 import SwiftUI
+
+/// 调试用「下一阶段」按钮开关：默认隐藏，需要调试时改为 true。
+private let showNextStageButton = false
 
 struct DrawerView: View {
     @ObservedObject var model: AppModel
@@ -121,24 +125,26 @@ struct DrawerView: View {
             .disabled(model.currentUser == nil)
             .padding(.top, 12)
 
-            Button {
-                model.togglePhase()
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.system(size: 13, weight: .semibold))
-                    Text("下一阶段")
-                        .font(.system(size: 14))
+            if showNextStageButton {
+                Button {
+                    model.togglePhase()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text("下一阶段")
+                            .font(.system(size: 14))
+                    }
+                    .foregroundStyle(Color(red: 0.376, green: 0.647, blue: 0.980))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(Color(red: 0.376, green: 0.647, blue: 0.980).opacity(0.14))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color(red: 0.376, green: 0.647, blue: 0.980).opacity(0.35), lineWidth: 1))
                 }
-                .foregroundStyle(Color(red: 0.376, green: 0.647, blue: 0.980))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(Color(red: 0.376, green: 0.647, blue: 0.980).opacity(0.14))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color(red: 0.376, green: 0.647, blue: 0.980).opacity(0.35), lineWidth: 1))
+                .padding(.top, 12)
             }
-            .padding(.top, 12)
 
             Spacer(minLength: 20)
         }
