@@ -7,60 +7,60 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		7E8547F59E6E9073FD261232 /* OralExpressApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A85FE537813AE059B3AA061C /* OralExpressApp.swift */; };
-		C725C58D265519B32C19E05D /* AppModel+Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484426B7E73863A950D31BFA /* AppModel+Features.swift */; };
-		8669D1923061FC038DFCB58E /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF55D26340F0362B729435D8 /* AppModel.swift */; };
-		4FEAD23E38BB33C7CBA1EFCA /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2602CBDFB151F26A4E7ECF9 /* AudioService.swift */; };
-		1521C204F66024E5668A68BD /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093AA3DCC648936E8239612F /* Models.swift */; };
-		D83E16FEAC2FAA3F2ACFACDF /* ASRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A66ED47A058DFDE360CB0A /* ASRService.swift */; };
-		C6CDADBC6C8F1BC55070E17B /* CloudService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C0F2B43B639CA9E3ACF26BB /* CloudService.swift */; };
-		081D67334D2F2C40D366B41E /* CorrectionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFA40A8502E0F6B1BA8D365 /* CorrectionService.swift */; };
-		339250AC2BD621B76E71975C /* Keys.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA0B2B11594ADF9DE6F9C47 /* Keys.generated.swift */; };
-		54A9948F5FE183E750FAB633 /* Keys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1496EB1F0FDCFD7119EC01A9 /* Keys.swift */; };
-		F7D294EB63721CD5059BFE97 /* TTSService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17DEC99592794A64B51CE44 /* TTSService.swift */; };
-		79C406EDDA7CBB4123CBABAF /* Evaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3BC4D99B5269813BB27C8F7 /* Evaluator.swift */; };
-		11481F0C77A3A05D796F1525 /* ReviewEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 792A37B346C48011AAE95D67 /* ReviewEngine.swift */; };
-		566E08DD7B2C3CE7DE2998C8 /* AppStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADB8C30EDD7B0CA8602316F7 /* AppStorage.swift */; };
-		9FB49D340DA21BC36AE4B19C /* BootTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5858E10E9A33F9B0F77B4537 /* BootTrace.swift */; };
-		CF8B2692EABA8F1D551A7EDC /* DateHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C8804DB299781401C2517EB /* DateHelper.swift */; };
-		A51174931F41CB846FD63AB8 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34944057A1BFCEF2B0145E02 /* NetworkMonitor.swift */; };
-		82F15C7AF062E8E108A9B760 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11413F481EB61E53293C9A6D /* ContentView.swift */; };
-		CBEBA8622081916FF995059A /* DrawerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE935745E10DBB7B18B92689 /* DrawerView.swift */; };
-		89DEBAC916754EE8DA2350F7 /* MarkedTextRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB64B74874E8AB6318692815 /* MarkedTextRenderer.swift */; };
-		4474304E5F9A85F7F0DADF7E /* MicButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96B2C2BB8D5E87553FCDE83 /* MicButton.swift */; };
-		5474DC34D0E38C146649C681 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F169C871F264D0A4D5EF484D /* Theme.swift */; };
-		56EC610A2A95FBA4FF581F2D /* sentences.json in Resources */ = {isa = PBXBuildFile; fileRef = 1A84331CFE1B128021922716 /* sentences.json */; };
-		F664A5D0ADB8DD7C39FDF45E /* listening.json in Resources */ = {isa = PBXBuildFile; fileRef = CD8062466A6A575125F64828 /* listening.json */; };
-		04200CFFD12D083534B07BB1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4FB5962ADE3FED0012F31D5D /* Assets.xcassets */; };
+		04200CFFD12D083534B07BB1 /* Resources/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4FB5962ADE3FED0012F31D5D /* Resources/Assets.xcassets */; };
+		081D67334D2F2C40D366B41E /* Sources/OralExpress/Network/CorrectionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFA40A8502E0F6B1BA8D365 /* Sources/OralExpress/Network/CorrectionService.swift */; };
+		11481F0C77A3A05D796F1525 /* Sources/OralExpress/ReviewEngine/ReviewEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 792A37B346C48011AAE95D67 /* Sources/OralExpress/ReviewEngine/ReviewEngine.swift */; };
+		1521C204F66024E5668A68BD /* Sources/OralExpress/Models/Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093AA3DCC648936E8239612F /* Sources/OralExpress/Models/Models.swift */; };
+		339250AC2BD621B76E71975C /* Sources/OralExpress/Network/Keys.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA0B2B11594ADF9DE6F9C47 /* Sources/OralExpress/Network/Keys.generated.swift */; };
+		4474304E5F9A85F7F0DADF7E /* Sources/OralExpress/UI/MicButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96B2C2BB8D5E87553FCDE83 /* Sources/OralExpress/UI/MicButton.swift */; };
+		4FEAD23E38BB33C7CBA1EFCA /* Sources/OralExpress/Audio/AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2602CBDFB151F26A4E7ECF9 /* Sources/OralExpress/Audio/AudioService.swift */; };
+		5474DC34D0E38C146649C681 /* Sources/OralExpress/UI/Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F169C871F264D0A4D5EF484D /* Sources/OralExpress/UI/Theme.swift */; };
+		54A9948F5FE183E750FAB633 /* Sources/OralExpress/Network/Keys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1496EB1F0FDCFD7119EC01A9 /* Sources/OralExpress/Network/Keys.swift */; };
+		566E08DD7B2C3CE7DE2998C8 /* Sources/OralExpress/Storage/AppStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADB8C30EDD7B0CA8602316F7 /* Sources/OralExpress/Storage/AppStorage.swift */; };
+		56EC610A2A95FBA4FF581F2D /* Resources/sentences.json in Resources */ = {isa = PBXBuildFile; fileRef = 1A84331CFE1B128021922716 /* Resources/sentences.json */; };
+		79C406EDDA7CBB4123CBABAF /* Sources/OralExpress/ReviewEngine/Evaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3BC4D99B5269813BB27C8F7 /* Sources/OralExpress/ReviewEngine/Evaluator.swift */; };
+		7E8547F59E6E9073FD261232 /* Sources/OralExpress/App/OralExpressApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A85FE537813AE059B3AA061C /* Sources/OralExpress/App/OralExpressApp.swift */; };
+		82F15C7AF062E8E108A9B760 /* Sources/OralExpress/UI/ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11413F481EB61E53293C9A6D /* Sources/OralExpress/UI/ContentView.swift */; };
+		8669D1923061FC038DFCB58E /* Sources/OralExpress/AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF55D26340F0362B729435D8 /* Sources/OralExpress/AppModel.swift */; };
+		89DEBAC916754EE8DA2350F7 /* Sources/OralExpress/UI/MarkedTextRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB64B74874E8AB6318692815 /* Sources/OralExpress/UI/MarkedTextRenderer.swift */; };
+		9FB49D340DA21BC36AE4B19C /* Sources/OralExpress/Support/BootTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5858E10E9A33F9B0F77B4537 /* Sources/OralExpress/Support/BootTrace.swift */; };
+		A51174931F41CB846FD63AB8 /* Sources/OralExpress/Support/NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34944057A1BFCEF2B0145E02 /* Sources/OralExpress/Support/NetworkMonitor.swift */; };
+		C6CDADBC6C8F1BC55070E17B /* Sources/OralExpress/Network/CloudService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C0F2B43B639CA9E3ACF26BB /* Sources/OralExpress/Network/CloudService.swift */; };
+		C725C58D265519B32C19E05D /* Sources/OralExpress/AppModel+Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484426B7E73863A950D31BFA /* Sources/OralExpress/AppModel+Features.swift */; };
+		CBEBA8622081916FF995059A /* Sources/OralExpress/UI/DrawerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE935745E10DBB7B18B92689 /* Sources/OralExpress/UI/DrawerView.swift */; };
+		CF8B2692EABA8F1D551A7EDC /* Sources/OralExpress/Support/DateHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C8804DB299781401C2517EB /* Sources/OralExpress/Support/DateHelper.swift */; };
+		D83E16FEAC2FAA3F2ACFACDF /* Sources/OralExpress/Network/ASRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A66ED47A058DFDE360CB0A /* Sources/OralExpress/Network/ASRService.swift */; };
+		F664A5D0ADB8DD7C39FDF45E /* Resources/listening.json in Resources */ = {isa = PBXBuildFile; fileRef = CD8062466A6A575125F64828 /* Resources/listening.json */; };
+		F7D294EB63721CD5059BFE97 /* Sources/OralExpress/Network/TTSService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17DEC99592794A64B51CE44 /* Sources/OralExpress/Network/TTSService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A85FE537813AE059B3AA061C /* OralExpressApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/App/OralExpressApp.swift"; sourceTree = SOURCE_ROOT; };
-		484426B7E73863A950D31BFA /* AppModel+Features.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/AppModel+Features.swift"; sourceTree = SOURCE_ROOT; };
-		BF55D26340F0362B729435D8 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/AppModel.swift"; sourceTree = SOURCE_ROOT; };
-		A2602CBDFB151F26A4E7ECF9 /* AudioService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Audio/AudioService.swift"; sourceTree = SOURCE_ROOT; };
-		093AA3DCC648936E8239612F /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Models/Models.swift"; sourceTree = SOURCE_ROOT; };
-		B4A66ED47A058DFDE360CB0A /* ASRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Network/ASRService.swift"; sourceTree = SOURCE_ROOT; };
-		0C0F2B43B639CA9E3ACF26BB /* CloudService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Network/CloudService.swift"; sourceTree = SOURCE_ROOT; };
-		FFFA40A8502E0F6B1BA8D365 /* CorrectionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Network/CorrectionService.swift"; sourceTree = SOURCE_ROOT; };
-		2DA0B2B11594ADF9DE6F9C47 /* Keys.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Network/Keys.generated.swift"; sourceTree = SOURCE_ROOT; };
-		1496EB1F0FDCFD7119EC01A9 /* Keys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Network/Keys.swift"; sourceTree = SOURCE_ROOT; };
-		E17DEC99592794A64B51CE44 /* TTSService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Network/TTSService.swift"; sourceTree = SOURCE_ROOT; };
-		E3BC4D99B5269813BB27C8F7 /* Evaluator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/ReviewEngine/Evaluator.swift"; sourceTree = SOURCE_ROOT; };
-		792A37B346C48011AAE95D67 /* ReviewEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/ReviewEngine/ReviewEngine.swift"; sourceTree = SOURCE_ROOT; };
-		ADB8C30EDD7B0CA8602316F7 /* AppStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Storage/AppStorage.swift"; sourceTree = SOURCE_ROOT; };
-		5858E10E9A33F9B0F77B4537 /* BootTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Support/BootTrace.swift"; sourceTree = SOURCE_ROOT; };
-		2C8804DB299781401C2517EB /* DateHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Support/DateHelper.swift"; sourceTree = SOURCE_ROOT; };
-		34944057A1BFCEF2B0145E02 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/Support/NetworkMonitor.swift"; sourceTree = SOURCE_ROOT; };
-		11413F481EB61E53293C9A6D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/UI/ContentView.swift"; sourceTree = SOURCE_ROOT; };
-		FE935745E10DBB7B18B92689 /* DrawerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/UI/DrawerView.swift"; sourceTree = SOURCE_ROOT; };
-		CB64B74874E8AB6318692815 /* MarkedTextRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/UI/MarkedTextRenderer.swift"; sourceTree = SOURCE_ROOT; };
-		C96B2C2BB8D5E87553FCDE83 /* MicButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/UI/MicButton.swift"; sourceTree = SOURCE_ROOT; };
-		F169C871F264D0A4D5EF484D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/UI/Theme.swift"; sourceTree = SOURCE_ROOT; };
-		1A84331CFE1B128021922716 /* sentences.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "Resources/sentences.json"; sourceTree = SOURCE_ROOT; };
-		CD8062466A6A575125F64828 /* listening.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "Resources/listening.json"; sourceTree = SOURCE_ROOT; };
-		4FB5962ADE3FED0012F31D5D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Resources/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
-		85673086EF6CFD3A1F8591AF /* OralExpress.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "OralExpress.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		093AA3DCC648936E8239612F /* Sources/OralExpress/Models/Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Models/Models.swift; sourceTree = SOURCE_ROOT; };
+		0C0F2B43B639CA9E3ACF26BB /* Sources/OralExpress/Network/CloudService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Network/CloudService.swift; sourceTree = SOURCE_ROOT; };
+		11413F481EB61E53293C9A6D /* Sources/OralExpress/UI/ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/UI/ContentView.swift; sourceTree = SOURCE_ROOT; };
+		1496EB1F0FDCFD7119EC01A9 /* Sources/OralExpress/Network/Keys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Network/Keys.swift; sourceTree = SOURCE_ROOT; };
+		1A84331CFE1B128021922716 /* Resources/sentences.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Resources/sentences.json; sourceTree = SOURCE_ROOT; };
+		2C8804DB299781401C2517EB /* Sources/OralExpress/Support/DateHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Support/DateHelper.swift; sourceTree = SOURCE_ROOT; };
+		2DA0B2B11594ADF9DE6F9C47 /* Sources/OralExpress/Network/Keys.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Network/Keys.generated.swift; sourceTree = SOURCE_ROOT; };
+		34944057A1BFCEF2B0145E02 /* Sources/OralExpress/Support/NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Support/NetworkMonitor.swift; sourceTree = SOURCE_ROOT; };
+		484426B7E73863A950D31BFA /* Sources/OralExpress/AppModel+Features.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/OralExpress/AppModel+Features.swift"; sourceTree = SOURCE_ROOT; };
+		4FB5962ADE3FED0012F31D5D /* Resources/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Resources/Assets.xcassets; sourceTree = SOURCE_ROOT; };
+		5858E10E9A33F9B0F77B4537 /* Sources/OralExpress/Support/BootTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Support/BootTrace.swift; sourceTree = SOURCE_ROOT; };
+		792A37B346C48011AAE95D67 /* Sources/OralExpress/ReviewEngine/ReviewEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/ReviewEngine/ReviewEngine.swift; sourceTree = SOURCE_ROOT; };
+		85673086EF6CFD3A1F8591AF /* OralExpress.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OralExpress.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2602CBDFB151F26A4E7ECF9 /* Sources/OralExpress/Audio/AudioService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Audio/AudioService.swift; sourceTree = SOURCE_ROOT; };
+		A85FE537813AE059B3AA061C /* Sources/OralExpress/App/OralExpressApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/App/OralExpressApp.swift; sourceTree = SOURCE_ROOT; };
+		ADB8C30EDD7B0CA8602316F7 /* Sources/OralExpress/Storage/AppStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Storage/AppStorage.swift; sourceTree = SOURCE_ROOT; };
+		B4A66ED47A058DFDE360CB0A /* Sources/OralExpress/Network/ASRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Network/ASRService.swift; sourceTree = SOURCE_ROOT; };
+		BF55D26340F0362B729435D8 /* Sources/OralExpress/AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/AppModel.swift; sourceTree = SOURCE_ROOT; };
+		C96B2C2BB8D5E87553FCDE83 /* Sources/OralExpress/UI/MicButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/UI/MicButton.swift; sourceTree = SOURCE_ROOT; };
+		CB64B74874E8AB6318692815 /* Sources/OralExpress/UI/MarkedTextRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/UI/MarkedTextRenderer.swift; sourceTree = SOURCE_ROOT; };
+		CD8062466A6A575125F64828 /* Resources/listening.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Resources/listening.json; sourceTree = SOURCE_ROOT; };
+		E17DEC99592794A64B51CE44 /* Sources/OralExpress/Network/TTSService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Network/TTSService.swift; sourceTree = SOURCE_ROOT; };
+		E3BC4D99B5269813BB27C8F7 /* Sources/OralExpress/ReviewEngine/Evaluator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/ReviewEngine/Evaluator.swift; sourceTree = SOURCE_ROOT; };
+		F169C871F264D0A4D5EF484D /* Sources/OralExpress/UI/Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/UI/Theme.swift; sourceTree = SOURCE_ROOT; };
+		FE935745E10DBB7B18B92689 /* Sources/OralExpress/UI/DrawerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/UI/DrawerView.swift; sourceTree = SOURCE_ROOT; };
+		FFFA40A8502E0F6B1BA8D365 /* Sources/OralExpress/Network/CorrectionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/OralExpress/Network/CorrectionService.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,15 +74,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		E50290A24C49A459B43487C5 = {
-			isa = PBXGroup;
-			children = (
-				958B6263A0B70C847CDA462B /* Sources */,
-				F82C405233B0537C3EF35AFC /* Resources */,
-				328EC33DF3954DC9B83FA285 /* Products */,
-			);
-			sourceTree = "<group>";
-		};
 		328EC33DF3954DC9B83FA285 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -94,38 +85,47 @@
 		958B6263A0B70C847CDA462B /* Sources */ = {
 			isa = PBXGroup;
 			children = (
-				A85FE537813AE059B3AA061C /* OralExpressApp.swift */,
-				484426B7E73863A950D31BFA /* AppModel+Features.swift */,
-				BF55D26340F0362B729435D8 /* AppModel.swift */,
-				A2602CBDFB151F26A4E7ECF9 /* AudioService.swift */,
-				093AA3DCC648936E8239612F /* Models.swift */,
-				B4A66ED47A058DFDE360CB0A /* ASRService.swift */,
-				0C0F2B43B639CA9E3ACF26BB /* CloudService.swift */,
-				FFFA40A8502E0F6B1BA8D365 /* CorrectionService.swift */,
-				2DA0B2B11594ADF9DE6F9C47 /* Keys.generated.swift */,
-				1496EB1F0FDCFD7119EC01A9 /* Keys.swift */,
-				E17DEC99592794A64B51CE44 /* TTSService.swift */,
-				E3BC4D99B5269813BB27C8F7 /* Evaluator.swift */,
-				792A37B346C48011AAE95D67 /* ReviewEngine.swift */,
-				ADB8C30EDD7B0CA8602316F7 /* AppStorage.swift */,
-				5858E10E9A33F9B0F77B4537 /* BootTrace.swift */,
-				2C8804DB299781401C2517EB /* DateHelper.swift */,
-				34944057A1BFCEF2B0145E02 /* NetworkMonitor.swift */,
-				11413F481EB61E53293C9A6D /* ContentView.swift */,
-				FE935745E10DBB7B18B92689 /* DrawerView.swift */,
-				CB64B74874E8AB6318692815 /* MarkedTextRenderer.swift */,
-				C96B2C2BB8D5E87553FCDE83 /* MicButton.swift */,
-				F169C871F264D0A4D5EF484D /* Theme.swift */
+				A85FE537813AE059B3AA061C /* Sources/OralExpress/App/OralExpressApp.swift */,
+				484426B7E73863A950D31BFA /* Sources/OralExpress/AppModel+Features.swift */,
+				BF55D26340F0362B729435D8 /* Sources/OralExpress/AppModel.swift */,
+				A2602CBDFB151F26A4E7ECF9 /* Sources/OralExpress/Audio/AudioService.swift */,
+				093AA3DCC648936E8239612F /* Sources/OralExpress/Models/Models.swift */,
+				B4A66ED47A058DFDE360CB0A /* Sources/OralExpress/Network/ASRService.swift */,
+				0C0F2B43B639CA9E3ACF26BB /* Sources/OralExpress/Network/CloudService.swift */,
+				FFFA40A8502E0F6B1BA8D365 /* Sources/OralExpress/Network/CorrectionService.swift */,
+				2DA0B2B11594ADF9DE6F9C47 /* Sources/OralExpress/Network/Keys.generated.swift */,
+				1496EB1F0FDCFD7119EC01A9 /* Sources/OralExpress/Network/Keys.swift */,
+				E17DEC99592794A64B51CE44 /* Sources/OralExpress/Network/TTSService.swift */,
+				E3BC4D99B5269813BB27C8F7 /* Sources/OralExpress/ReviewEngine/Evaluator.swift */,
+				792A37B346C48011AAE95D67 /* Sources/OralExpress/ReviewEngine/ReviewEngine.swift */,
+				ADB8C30EDD7B0CA8602316F7 /* Sources/OralExpress/Storage/AppStorage.swift */,
+				5858E10E9A33F9B0F77B4537 /* Sources/OralExpress/Support/BootTrace.swift */,
+				2C8804DB299781401C2517EB /* Sources/OralExpress/Support/DateHelper.swift */,
+				34944057A1BFCEF2B0145E02 /* Sources/OralExpress/Support/NetworkMonitor.swift */,
+				11413F481EB61E53293C9A6D /* Sources/OralExpress/UI/ContentView.swift */,
+				FE935745E10DBB7B18B92689 /* Sources/OralExpress/UI/DrawerView.swift */,
+				CB64B74874E8AB6318692815 /* Sources/OralExpress/UI/MarkedTextRenderer.swift */,
+				C96B2C2BB8D5E87553FCDE83 /* Sources/OralExpress/UI/MicButton.swift */,
+				F169C871F264D0A4D5EF484D /* Sources/OralExpress/UI/Theme.swift */,
 			);
 			name = Sources;
+			sourceTree = "<group>";
+		};
+		E50290A24C49A459B43487C5 = {
+			isa = PBXGroup;
+			children = (
+				958B6263A0B70C847CDA462B /* Sources */,
+				F82C405233B0537C3EF35AFC /* Resources */,
+				328EC33DF3954DC9B83FA285 /* Products */,
+			);
 			sourceTree = "<group>";
 		};
 		F82C405233B0537C3EF35AFC /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				1A84331CFE1B128021922716 /* sentences.json */,
-				CD8062466A6A575125F64828 /* listening.json */,
-				4FB5962ADE3FED0012F31D5D /* Assets.xcassets */
+				1A84331CFE1B128021922716 /* Resources/sentences.json */,
+				CD8062466A6A575125F64828 /* Resources/listening.json */,
+				4FB5962ADE3FED0012F31D5D /* Resources/Assets.xcassets */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -189,9 +189,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				56EC610A2A95FBA4FF581F2D /* sentences.json in Resources */,
-				F664A5D0ADB8DD7C39FDF45E /* listening.json in Resources */,
-				04200CFFD12D083534B07BB1 /* Assets.xcassets in Resources */,
+				56EC610A2A95FBA4FF581F2D /* Resources/sentences.json in Resources */,
+				F664A5D0ADB8DD7C39FDF45E /* Resources/listening.json in Resources */,
+				04200CFFD12D083534B07BB1 /* Resources/Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -202,28 +202,28 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7E8547F59E6E9073FD261232 /* OralExpressApp.swift in Sources */,
-				C725C58D265519B32C19E05D /* AppModel+Features.swift in Sources */,
-				8669D1923061FC038DFCB58E /* AppModel.swift in Sources */,
-				4FEAD23E38BB33C7CBA1EFCA /* AudioService.swift in Sources */,
-				1521C204F66024E5668A68BD /* Models.swift in Sources */,
-				D83E16FEAC2FAA3F2ACFACDF /* ASRService.swift in Sources */,
-				C6CDADBC6C8F1BC55070E17B /* CloudService.swift in Sources */,
-				081D67334D2F2C40D366B41E /* CorrectionService.swift in Sources */,
-				339250AC2BD621B76E71975C /* Keys.generated.swift in Sources */,
-				54A9948F5FE183E750FAB633 /* Keys.swift in Sources */,
-				F7D294EB63721CD5059BFE97 /* TTSService.swift in Sources */,
-				79C406EDDA7CBB4123CBABAF /* Evaluator.swift in Sources */,
-				11481F0C77A3A05D796F1525 /* ReviewEngine.swift in Sources */,
-				566E08DD7B2C3CE7DE2998C8 /* AppStorage.swift in Sources */,
-				9FB49D340DA21BC36AE4B19C /* BootTrace.swift in Sources */,
-				CF8B2692EABA8F1D551A7EDC /* DateHelper.swift in Sources */,
-				A51174931F41CB846FD63AB8 /* NetworkMonitor.swift in Sources */,
-				82F15C7AF062E8E108A9B760 /* ContentView.swift in Sources */,
-				CBEBA8622081916FF995059A /* DrawerView.swift in Sources */,
-				89DEBAC916754EE8DA2350F7 /* MarkedTextRenderer.swift in Sources */,
-				4474304E5F9A85F7F0DADF7E /* MicButton.swift in Sources */,
-				5474DC34D0E38C146649C681 /* Theme.swift in Sources */,
+				7E8547F59E6E9073FD261232 /* Sources/OralExpress/App/OralExpressApp.swift in Sources */,
+				C725C58D265519B32C19E05D /* Sources/OralExpress/AppModel+Features.swift in Sources */,
+				8669D1923061FC038DFCB58E /* Sources/OralExpress/AppModel.swift in Sources */,
+				4FEAD23E38BB33C7CBA1EFCA /* Sources/OralExpress/Audio/AudioService.swift in Sources */,
+				1521C204F66024E5668A68BD /* Sources/OralExpress/Models/Models.swift in Sources */,
+				D83E16FEAC2FAA3F2ACFACDF /* Sources/OralExpress/Network/ASRService.swift in Sources */,
+				C6CDADBC6C8F1BC55070E17B /* Sources/OralExpress/Network/CloudService.swift in Sources */,
+				081D67334D2F2C40D366B41E /* Sources/OralExpress/Network/CorrectionService.swift in Sources */,
+				339250AC2BD621B76E71975C /* Sources/OralExpress/Network/Keys.generated.swift in Sources */,
+				54A9948F5FE183E750FAB633 /* Sources/OralExpress/Network/Keys.swift in Sources */,
+				F7D294EB63721CD5059BFE97 /* Sources/OralExpress/Network/TTSService.swift in Sources */,
+				79C406EDDA7CBB4123CBABAF /* Sources/OralExpress/ReviewEngine/Evaluator.swift in Sources */,
+				11481F0C77A3A05D796F1525 /* Sources/OralExpress/ReviewEngine/ReviewEngine.swift in Sources */,
+				566E08DD7B2C3CE7DE2998C8 /* Sources/OralExpress/Storage/AppStorage.swift in Sources */,
+				9FB49D340DA21BC36AE4B19C /* Sources/OralExpress/Support/BootTrace.swift in Sources */,
+				CF8B2692EABA8F1D551A7EDC /* Sources/OralExpress/Support/DateHelper.swift in Sources */,
+				A51174931F41CB846FD63AB8 /* Sources/OralExpress/Support/NetworkMonitor.swift in Sources */,
+				82F15C7AF062E8E108A9B760 /* Sources/OralExpress/UI/ContentView.swift in Sources */,
+				CBEBA8622081916FF995059A /* Sources/OralExpress/UI/DrawerView.swift in Sources */,
+				89DEBAC916754EE8DA2350F7 /* Sources/OralExpress/UI/MarkedTextRenderer.swift in Sources */,
+				4474304E5F9A85F7F0DADF7E /* Sources/OralExpress/UI/MicButton.swift in Sources */,
+				5474DC34D0E38C146649C681 /* Sources/OralExpress/UI/Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -258,23 +258,28 @@
 			};
 			name = Debug;
 		};
-		F0F3E48D604DACBFFB00BE57 /* Release */ = {
+		5DB3B59014E62BE3D932B715 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				SDKROOT = iphoneos;
-				SWIFT_COMPILATION_MODE = wholemodule;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F6QN8U666S;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "口语直通车";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.oralexpress.native;
+				PRODUCT_NAME = OralExpress;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -284,7 +289,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = F6QN8U666S;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
@@ -303,28 +308,23 @@
 			};
 			name = Debug;
 		};
-		5DB3B59014E62BE3D932B715 /* Release */ = {
+		F0F3E48D604DACBFFB00BE57 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "口语直通车";
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.oralexpress.native;
-				PRODUCT_NAME = OralExpress;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
 			};
 			name = Release;
 		};

@@ -102,25 +102,6 @@ struct DrawerView: View {
             .padding(.top, 12)
 
             Button {
-                model.togglePhase()
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.system(size: 13, weight: .semibold))
-                    Text("下一阶段")
-                        .font(.system(size: 14))
-                }
-                .foregroundStyle(Color(red: 0.376, green: 0.647, blue: 0.980))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(Color(red: 0.376, green: 0.647, blue: 0.980).opacity(0.14))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color(red: 0.376, green: 0.647, blue: 0.980).opacity(0.35), lineWidth: 1))
-            }
-            .padding(.top, 12)
-
-            Button {
                 model.deleteCurrentUser()
                 if model.currentUser == nil { model.showDrawer = false }
             } label: {
@@ -158,6 +139,25 @@ struct DrawerView: View {
             }
             .padding(.top, 12)
             .accessibilityHint("点击手动同步")
+
+            Button {
+                model.togglePhase()
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text("下一阶段")
+                        .font(.system(size: 14))
+                }
+                .foregroundStyle(Color(red: 0.376, green: 0.647, blue: 0.980))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(Color(red: 0.376, green: 0.647, blue: 0.980).opacity(0.14))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color(red: 0.376, green: 0.647, blue: 0.980).opacity(0.35), lineWidth: 1))
+            }
+            .padding(.top, 12)
 
             Spacer(minLength: 20)
         }

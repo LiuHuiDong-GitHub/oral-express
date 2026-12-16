@@ -165,6 +165,11 @@ final class AppModel: ObservableObject {
     private func applyDebugPhaseOverrideIfNeeded() {
         let env = ProcessInfo.processInfo.environment
         if env["OE_SHOW_DRAWER"] == "1" { showDrawer = true }
+        if env["OE_EXPORT_MD"] == "1" {
+            // 导出验样：把 buildMarkdown() 的产物落盘到 Documents，便于核对格式
+            let url = AppStorage.shared.documentsURL.appendingPathComponent("export-check.md")
+            try? buildMarkdown().write(to: url, atomically: true, encoding: .utf8)
+        }
         if env["OE_FAKE_ORAL_WRONG"] == "1" {
             // 模拟口语第 2 次说错：应显示中文 + 英文原句
             oralWrongCount = 2

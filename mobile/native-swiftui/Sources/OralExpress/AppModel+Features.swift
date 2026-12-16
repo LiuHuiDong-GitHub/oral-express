@@ -95,11 +95,11 @@ extension AppModel {
         if listening {
             lines.append("听力练习：持续 8h 高强度练习，2天可以完成；")
             lines.append("保持每天认真听并复述，普通强度，3～4天可以完成；")
-            lines.append("每天完成3000句，1周可以完成 12000 句听力。")
+            lines.append(Self.stripChineseEnding("每天完成3000句，1周可以完成 12000 句听力。"))
         } else {
             lines.append("口语练习：持续10h高强度练习，2天可以完成；")
             lines.append("保持每天持续练，普通强度，3天可以完成；")
-            lines.append("每天完成4000句，1周可以完成。")
+            lines.append(Self.stripChineseEnding("每天完成4000句，1周可以完成。"))
         }
         lines.append("")
         lines.append("# \(title) · \(listening ? "听力" : "口语") \(total) 句")
@@ -108,24 +108,33 @@ extension AppModel {
         for sentence in bank {
             if listening {
                 lines.append("\(sentence.id). \(sentence.en)")
-                lines.append(sentence.zh)
+                lines.append(Self.stripChineseEnding(sentence.zh))
                 if let err = latestListenError(id: sentence.id), !err.spoken.isEmpty {
                     let compactSpoken = Self.compact(err.spoken)
                     if compactSpoken != Self.compact(sentence.zh) && compactSpoken != Self.compact(sentence.en) {
                         let label = err.mode == "zh" ? "错误中文翻译" : "错误英文复述"
-                        lines.append("（\(label)）\(err.spoken)")
+                        lines.append(Self.stripChineseEnding("（\(label)）\(err.spoken)"))
                     }
                 }
             } else {
-                lines.append("\(sentence.id). \(sentence.zh)")
+                lines.append("\(sentence.id). \(Self.stripChineseEnding(sentence.zh))")
                 lines.append(sentence.en)
                 if let text = latestOralError(id: sentence.id), !text.isEmpty {
-                    lines.append("（最近一次错误）\(text)")
+                    lines.append(Self.stripChineseEnding("（最近一次错误）\(text)"))
                 }
             }
             lines.append("")
         }
         return lines.joined(separator: "\n")
+    }
+
+    /// 导出 Markdown 时去掉中文句末尾的句号（英文句点保留）
+    static func stripChineseEnding(_ text: String) -> String {
+        var out = text
+        while out.hasSuffix("。") {
+            out.removeLast()
+        }
+        return out
     }
 
     // MARK: - 最近一次错误（等价 latestOralError / latestListenError）
