@@ -1,0 +1,412 @@
+//  ContentView.swift
+//  主界面布局对齐原版 mobile/www-shim/ipad.css 的移动端覆盖层：
+//
+//   - main.stage 是纵向流式 + 垂直居中，底部固定留 240pt 给麦克风（≈原版 padding-bottom 240px）
+//   - 方块间距 gap：手机 18 / iPad 26
+//   - 麦克风沉底：iPhone 96pt、bottom 108；iPad 124pt、bottom 36
+//   - iPhone（<=600）顶栏移到底部避开刘海；iPad（>=700）顶栏在顶部
+//   - 英文 手机 30 / iPad 38，中文 手机 18 / iPad 22；听力英文 24、中文 16
+//   - 听力：句子在上、纠正在下，iPhone 的纠错整体上移 30pt
+//   - 抽屉 iPhone 272 / iPad 320，打开时舞台右移同宽
+//   - 听力右下角 60pt 复播按钮（替代键盘 P/A）
+
+import SwiftUI
+import UIKit
+
+struct ContentView: View {
+    @ObservedObject var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
+
+    private func drawerWidth(for size: CGSize) -> CGFloat {
+        isPhoneSize(size) ? 272 : (isPadSize(size) ? 320 : 288)
+    }
+    private func isPhoneSize(_ size: CGSize) -> Bool { size.width <= 600 }
+    private func isPadSize(_ size: CGSize) -> Bool { size.width >= 700 }
+
+    /// 听力点击复播区底边：位于麦克风顶部再上移半个按钮高。
+    private func replayZoneHeight(h: CGFloat, isPhone: Bool, micBottom: CGFloat, micSize: CGFloat) -> CGFloat {
+        let top: CGFloat = isPhone ? 0 : 46   // iPad 顶栏占据了最上方 46pt，点击区避开
+        let bottom = h - micBottom - micSize - 24 - micSize * 0.5
+        return max(0, bottom - top)
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            ZStack(alignment: .topLeading) {
+                Color.paper.ignoresSafeArea()
+
+                stage(size: size)
+                    .offset(x: model.showDrawer ? drawerWidth(for: size) : 0)
+                    .animation(.easeInOut(duration: 0.28), value: model.showDrawer)
+                    .zIndex(20)
+
+                if model.showDrawer {
+                    Color.black.opacity(0.2)
+                        .frame(width: size.width, height: size.height)
+                        .zIndex(19)
+                        .onTapGesture { model.showDrawer = false }
+
+                    DrawerView(model: model, isPhone: size.width <= 600)
+                        .frame(width: drawerWidth(for: size), height: size.height)
+                        .background(Color.drawer)
+                        .transition(.move(edge: .leading))
+                        .zIndex(30)
+                }
+            }
+            .animation(.easeInOut(duration: 0.28), value: model.showDrawer)
+            // 原版 #edge-swipe：左边缘 24pt 热区右滑打开抽屉；打开后右往左滑收回
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 12)
+                    .onEnded { value in
+                        if model.showDrawer {
+                            if value.translation.width <= -48 { model.showDrawer = false }
+                        } else if value.startLocation.x <= 24, value.translation.width >= 48 {
+                            model.showDrawer = true
+                        }
+                    }
+            )
+        }
+        .background(Color.paper)
+        .sheet(isPresented: $model.showSetup) {
+            SetupView(model: model)
+                .interactiveDismissDisabled(true)
+        }
+        .overlay(alignment: .top) { toastView }
+        .overlay { loadingView }
+        .overlay { phaseModal }
+        .onAppear {
+            AudioService.shared.activateSession()
+            AudioService.shared.warmUp()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active { model.handleForeground() }
+        }
+        .onKeyPress { press in handleKeyPress(press) }
+    }
+
+    // MARK: - 舞台
+
+    private func stage(size: CGSize) -> some View {
+        let w = size.width
+        let h = size.height
+        let isPhone = isPhoneSize(size)
+        let isPad = isPadSize(size)
+        let isListen = model.phase == .listening
+        // 原版 main.stage 的 padding-top：safe-top + 6vh（手机）/ 10vh（iPad），此时已在安全区内
+        let topY = h * (isPhone ? 0.06 : 0.10)
+        let micSize: CGFloat = isPhone ? 96 : 124
+        let micBottom: CGFloat = isPhone ? 108 : 30
+        let gap: CGFloat = isPhone ? 18 : 26
+        let contentWidth = min(w - 48, isPad ? 760 : 560)
+
+        return ZStack(alignment: .topLeading) {
+            // --- 内容区：在 [topY, h-240] 区间垂直居中（原版 main.stage 的 justify-content: center） ---
+            VStack(spacing: gap) {
+                if isListen {
+                    sentenceSection(isListen: true, isPhone: isPhone, isPad: isPad)
+                    feedbackSection(isListen: true, isPhone: isPhone)
+                        .padding(.top, isPhone ? -30 : 0)
+                } else {
+                    feedbackSection(isListen: false, isPhone: isPhone)
+                    sentenceSection(isListen: false, isPhone: isPhone, isPad: isPad)
+                }
+            }
+            .frame(width: contentWidth, height: max(0, h - topY - 240), alignment: .center)
+            .offset(x: (w - contentWidth) / 2, y: topY)
+
+            // --- 麦克风沉底 ---
+            MicButton(
+                size: micSize,
+                isRecording: model.isRecording,
+                isEnabled: model.currentSentence != nil && !model.isThinking,
+                onPress: { model.startRecordingForPhase() },
+                onRelease: { model.stopRecordingForPhase() }
+            )
+            .frame(width: w)
+            .offset(y: h - micBottom - micSize - 24)
+
+            VStack(spacing: 0) {
+                Text(caption(isListen: isListen))
+                    .font(.system(size: isPhone ? 12 : 11))
+                    .tracking(isPhone ? 0.5 : 1.8)
+                    .foregroundStyle(Color(red: 0.659, green: 0.635, blue: 0.620))
+
+                // En/中 角标仅手机显示（原版 iPad 不显示 mode-badge）
+                if isPhone, isListen, model.currentSentence != nil {
+                    Text(model.listenMode == "zh" ? "中" : "En")
+                        .font(.system(size: 12, weight: .bold))
+                        .tracking(1)
+                        .foregroundStyle(Color(0x2563EB))
+                        .padding(.top, 6)
+                }
+            }
+            .frame(width: w)
+            .offset(y: h - micBottom - 12)
+
+            // --- 听力：整片句子区点一下即复播（原来那个喇叭按钮已移除）---
+            if isListen, model.currentSentence != nil {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .frame(width: w, height: replayZoneHeight(h: h, isPhone: isPhone, micBottom: micBottom, micSize: micSize))
+                    .offset(y: isPhone ? 0 : 46)
+                    .onTapGesture {
+                        guard !model.isRecording, !model.isThinking, !model.awaitingNext else { return }
+                        model.playCurrentAudio(replay: true)
+                    }
+                    .accessibilityLabel("点击复播此句英文")
+            }
+
+        }
+        .frame(width: w, height: h, alignment: .topLeading)
+        .overlay(alignment: isPhone ? .bottom : .top) {
+            statsBar(isPhone: isPhone)
+                .frame(height: 46)
+                .background(Color.bar.ignoresSafeArea(edges: isPhone ? .bottom : .top))
+        }
+    }
+
+    // MARK: - 顶栏
+
+    private func statsBar(isPhone: Bool) -> some View {
+        let s = model.currentUser.map { model.stats($0) } ?? (errors: 0, done: 0, total: AppModel.totalOral, pct: 0.0)
+        let pctText = formatPercent(s.pct)
+
+        return HStack(spacing: 8) {
+            Button {
+                model.showDrawer.toggle()
+            } label: {
+                Text(model.currentUser.map { String($0.name.prefix(1)) } ?? "口")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 32, height: 32)
+                    .background(Color.avatarColor(for: model.currentUser?.name ?? "口"))
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 2))
+            }
+            .accessibilityLabel("用户")
+
+            Spacer(minLength: 0)
+
+            HStack(spacing: 0) {
+                statCell("\(s.errors)", "fail", Color(red: 0.937, green: 0.333, blue: 0.314), minWidth: 44)
+                statSep()
+                statCell("\(s.done)", "pass", Color(red: 0.980, green: 0.800, blue: 0.082), minWidth: 44)
+                statSep()
+                statCell("\(s.total)", "total", .white, minWidth: 48)
+                statSep()
+                statCell(pctText, "pass rate", Color(red: 0.376, green: 0.647, blue: 0.980), minWidth: 60)
+            }
+
+            Spacer(minLength: 0)
+
+            Color.clear.frame(width: 32)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 7)
+    }
+
+    private func formatPercent(_ pct: Double) -> String {
+        let raw = String(format: pct >= 10 ? "%.1f" : "%.2f", pct)
+        let trimmed = raw.hasSuffix(".0") ? String(raw.dropLast(2)) : raw
+        return trimmed + "%"
+    }
+
+    private func statSep() -> some View {
+        Text("/")
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(Color.white.opacity(0.35))
+            .padding(.horizontal, 3)
+    }
+
+    private func statCell(_ value: String, _ label: String, _ color: Color, minWidth: CGFloat) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(label)
+                .font(.system(size: 8, weight: .medium))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(minWidth: minWidth)
+    }
+
+    // MARK: - 反馈区
+
+    private func feedbackSection(isListen: Bool, isPhone: Bool) -> some View {
+        VStack(spacing: 4) {
+            if model.showMarking, !model.markedSegments.isEmpty {
+                MarkedTextRenderer(segments: model.markedSegments,
+                                   fontSize: isListen ? 22 : (isPhone ? 16 : 17))
+                    .multilineTextAlignment(.center)
+            } else if !model.correctionText.isEmpty {
+                Text(model.correctionText)
+                    .font(.system(size: isListen ? 22 : (isPhone ? 16 : 17), weight: .medium))
+                    .foregroundStyle(isListen
+                        ? Color(red: 0.227, green: 0.216, blue: 0.204)
+                        : Color(red: 0.016, green: 0.471, blue: 0.341))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(4)
+            }
+            if !model.altsText.isEmpty {
+                Text(model.altsText)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color(red: 0.471, green: 0.443, blue: 0.424))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+            }
+        }
+        .frame(minHeight: isListen ? 66 : 52)
+        .frame(maxWidth: 640)
+    }
+
+    // MARK: - 句子区
+
+    private func sentenceSection(isListen: Bool, isPhone: Bool, isPad: Bool) -> some View {
+        let enSize: CGFloat = isListen ? 24 : (isPhone ? 30 : 38)
+        let zhSize: CGFloat = isListen ? 16 : (isPhone ? 18 : 22)
+        let maxTextWidth: CGFloat = isPad ? 700 : 560
+        // 练习前不显示原句：口语只留中文提示，听力中英都不显示；答完再揭示
+        let hideEn = model.coversOn
+        let hideZh = isListen && model.coversOn
+
+        return VStack(spacing: 0) {
+            if !hideEn {
+                Text(model.currentSentence?.en ?? "")
+                    .font(.system(size: enSize, weight: .medium))
+                    .foregroundStyle(Color.ink)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(isListen ? 4 : 2)
+                    .minimumScaleFactor(0.65)
+                    .frame(maxWidth: maxTextWidth)
+            }
+
+            if !hideZh {
+                Text(model.currentSentence?.zh ?? "")
+                    .font(.system(size: zhSize))
+                    .foregroundStyle(.black)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(isListen ? 6 : 2)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: maxTextWidth)
+                    .padding(.top, hideEn ? 0 : (isPhone ? 12 : 20))
+            }
+
+            Text(model.hintText)
+                .font(.system(size: 12))
+                .foregroundStyle(Color(red: 0.659, green: 0.635, blue: 0.620))
+                .multilineTextAlignment(.center)
+                .padding(.top, 12)
+        }
+    }
+
+    // MARK: - 文案
+
+    private func caption(isListen: Bool) -> String {
+        if model.isThinking { return "正在识别…" }
+        if model.isRecording { return "正在听…" }
+        if isListen {
+            return model.awaitingNext ? "即将进入下一句" : "按住复述 · 空格键"
+        }
+        return "按住说话 · 空格键"
+    }
+
+    // MARK: - 快捷键
+
+    private func handleKeyPress(_ press: KeyPress) -> KeyPress.Result {
+        if press.key == .space {
+            if model.phase == .listening && model.awaitingNext {
+                model.advanceListen()
+                return .handled
+            }
+            switch press.phase {
+            case .down: model.startRecordingForPhase()
+            case .up: model.stopRecordingForPhase()
+            default: break
+            }
+            return .handled
+        }
+        if let ch = press.characters.uppercased().first, ch == "P" || ch == "A" {
+            if model.phase == .listening, !model.isRecording, !model.isThinking, !model.awaitingNext {
+                model.playCurrentAudio(replay: true)
+            }
+            return .handled
+        }
+        return .ignored
+    }
+
+    // MARK: - Toast / Loading / Modal
+
+    @ViewBuilder
+    private var toastView: some View {
+        if let toast = model.toast {
+            Text(toast)
+                .font(.system(size: 13))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.black.opacity(0.72))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .padding(.top, 8)
+                .transition(.opacity)
+        }
+    }
+
+    @ViewBuilder
+    private var loadingView: some View {
+        if let text = model.loadingText {
+            ZStack {
+                Color.paper.ignoresSafeArea()
+                VStack(spacing: 16) {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: Color(0x2563EB)))
+                        .scaleEffect(1.3)
+                    Text(text)
+                        .font(.system(size: 14))
+                        .foregroundStyle(Color(red: 0.341, green: 0.325, blue: 0.306))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var phaseModal: some View {
+        if model.showPhaseModal {
+            ZStack {
+                Color.black.opacity(0.3).ignoresSafeArea()
+                VStack(spacing: 8) {
+                    Text("开始进入下一个阶段🎧听力练习")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color.ink)
+                        .multilineTextAlignment(.center)
+                    Text("听英文，再按英文或中文轮流复述，真正听懂整句意思。")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Color(red: 0.471, green: 0.443, blue: 0.424))
+                        .multilineTextAlignment(.center)
+                    Button {
+                        model.showPhaseModal = false
+                        Task { await model.enterListeningPhase() }
+                    } label: {
+                        Text("开始听力练习")
+                            .font(.system(size: 14))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(Color(0x2563EB))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .padding(.top, 8)
+                }
+                .padding(24)
+                .frame(width: 360)
+                .background(Color.paper)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .shadow(color: .black.opacity(0.18), radius: 20, y: 20)
+            }
+        }
+    }
+}

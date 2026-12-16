@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+
+# 题库与密钥不入库
+data/sentences.json
+data/listening.json
+config.local.json
+
+# 原生工程：Key、题库副本、图标由构建脚本生成
+mobile/native-swiftui/Sources/OralExpress/Network/Keys.generated.swift
+mobile/native-swiftui/Resources/
+mobile/native-swiftui/OralExpress.xcodeproj/xcuserdata/
+mobile/native-swiftui/OralExpress.xcodeproj/project.xcworkspace/xcuserdata/
+
+backups/
+*.log

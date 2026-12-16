@@ -1,0 +1,11 @@
+{
+  "name": "oral-express",
+  "productName": "口语直通车",
+  "version": "1.0.0",
+  "private": true,
+  "description": "面向中国大学生的 CET-4 英语口语 / 听力训练（iPhone / iPad 原生 SwiftUI 版）",
+  "license": "MIT",
+  "scripts": {
+    "build:ios": "node mobile/build-native-swiftui.js"
+  }
+}
