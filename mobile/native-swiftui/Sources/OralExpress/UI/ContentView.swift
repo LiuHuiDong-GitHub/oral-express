@@ -297,7 +297,7 @@ struct ContentView: View {
                 Text(model.correctionText)
                     // 练习通过后的英文原句：字号比反馈默认大 2 号，用黑色
                     .font(.system(size: model.showingPassedOriginal
-                                  ? (isPhone ? 18 : 19)
+                                  ? (isPhone ? 19 : 20)
                                   : (isListen ? 22 : (isPhone ? 16 : 17)),
                                   weight: .medium))
                     .foregroundStyle(model.showingPassedOriginal
@@ -324,7 +324,7 @@ struct ContentView: View {
 
     private func sentenceSection(isListen: Bool, isPhone: Bool, isPad: Bool) -> some View {
         // 口语阶段的中文原句再小一号（-2pt），听力的中文字号不变
-        let primarySize: CGFloat = isListen ? 24 : (isPhone ? 28 : 36)
+        let primarySize: CGFloat = isListen ? 24 : (isPhone ? 26 : 34)
         let secondarySize: CGFloat = isListen ? 16 : (isPhone ? 18 : 22)
         let maxTextWidth: CGFloat = isPad ? 700 : 560
         // 英文原句是否被遮罩（口语：首次说错前 / 听力：通过前）
