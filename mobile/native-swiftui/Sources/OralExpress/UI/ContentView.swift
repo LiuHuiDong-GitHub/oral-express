@@ -295,10 +295,16 @@ struct ContentView: View {
                     .multilineTextAlignment(.center)
             } else if !model.correctionText.isEmpty {
                 Text(model.correctionText)
-                    .font(.system(size: isListen ? 22 : (isPhone ? 16 : 17), weight: .medium))
-                    .foregroundStyle(isListen
-                        ? Color(red: 0.227, green: 0.216, blue: 0.204)
-                        : Color(red: 0.016, green: 0.471, blue: 0.341))
+                    // 练习通过后的英文原句：字号比反馈默认大 2 号，用黑色
+                    .font(.system(size: model.showingPassedOriginal
+                                  ? (isPhone ? 18 : 19)
+                                  : (isListen ? 22 : (isPhone ? 16 : 17)),
+                                  weight: .medium))
+                    .foregroundStyle(model.showingPassedOriginal
+                        ? Color.black
+                        : (isListen
+                            ? Color(red: 0.227, green: 0.216, blue: 0.204)
+                            : Color(red: 0.016, green: 0.471, blue: 0.341)))
                     .multilineTextAlignment(.center)
                     .lineLimit(4)
             }
@@ -317,7 +323,8 @@ struct ContentView: View {
     // MARK: - 句子区
 
     private func sentenceSection(isListen: Bool, isPhone: Bool, isPad: Bool) -> some View {
-        let primarySize: CGFloat = isListen ? 24 : (isPhone ? 30 : 38)
+        // 口语阶段的中文原句再小一号（-2pt），听力的中文字号不变
+        let primarySize: CGFloat = isListen ? 24 : (isPhone ? 28 : 36)
         let secondarySize: CGFloat = isListen ? 16 : (isPhone ? 18 : 22)
         let maxTextWidth: CGFloat = isPad ? 700 : 560
         // 英文原句是否被遮罩（口语：首次说错前 / 听力：通过前）

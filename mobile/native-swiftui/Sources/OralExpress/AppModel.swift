@@ -65,6 +65,8 @@ final class AppModel: ObservableObject {
 
     @Published var hintText: String = ""
     @Published var correctionText: String = ""
+    /// 反馈区当前显示的是「练习通过后的英文原句」（需要更大字号 + 黑色）
+    @Published var showingPassedOriginal = false
     @Published var altsText: String = ""
     @Published var markedSegments: [MarkedSegment] = []
     @Published var markedTextPlain: String = ""
@@ -1123,6 +1125,7 @@ final class AppModel: ObservableObject {
 
         if result.chinese {
             showMarking = true
+            showingPassedOriginal = false
             correctionText = "请说英文"
             markedSegments = []
             markedTextPlain = spoken
@@ -1156,7 +1159,8 @@ final class AppModel: ObservableObject {
             user.dailyReview.removeAll { $0 == sentence.id }
             replaceUser(user)
             persist()
-            // 通过：反馈区显示英语原句（沿用英语原句样式），句子区只留中文
+            // 通过：反馈区显示英语原句（大字号 + 黑色），句子区只留中文
+            showingPassedOriginal = true
             coversOn = true
             showMarking = false
             markedSegments = []
@@ -1205,6 +1209,7 @@ final class AppModel: ObservableObject {
         replaceUser(user)
         persist()
         // 口语说错：反馈区显示彩色批改句（错词标红+删除线、正确词标绿），不显示英语原句
+        showingPassedOriginal = false
         oralWrongCount += 1
         coversOn = true
         showMarking = true
@@ -1313,6 +1318,7 @@ final class AppModel: ObservableObject {
     }
 
     func clearFeedback() {
+        showingPassedOriginal = false
         correctionText = ""
         altsText = ""
     }
