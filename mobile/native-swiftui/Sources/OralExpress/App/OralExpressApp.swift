@@ -5,7 +5,8 @@ import SwiftUI
 
 @main
 struct OralExpressApp: App {
-    @StateObject private var model = AppModel()
+    // 单例模型：保证启动阶段的异步加载与视图绑定的是同一个实例
+    @StateObject private var model = AppModel.shared
 
     var body: some Scene {
         WindowGroup {

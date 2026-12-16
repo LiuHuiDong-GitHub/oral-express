@@ -28,7 +28,8 @@ struct DrawerView: View {
                     }
                 }
             }
-            .frame(maxHeight: 300)
+            .frame(maxHeight: 240)
+            .fixedSize(horizontal: false, vertical: true)
 
             Button {
                 withAnimation(.easeInOut(duration: 0.18)) {
@@ -142,12 +143,20 @@ struct DrawerView: View {
             Button {
                 model.manualSync()
             } label: {
-                Text(model.cloudStatusText)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Color(red: 0.471, green: 0.443, blue: 0.424))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 4) {
+                    Image(systemName: "icloud")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text(model.cloudStatusText)
+                        .font(.system(size: 14))
+                }
+                .foregroundStyle(Color(red: 0.961, green: 0.961, blue: 0.957))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(Color.white.opacity(0.05))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.1), lineWidth: 1))
             }
-            .padding(.top, 8)
+            .padding(.top, 12)
             .accessibilityHint("点击手动同步")
 
             Spacer(minLength: 20)

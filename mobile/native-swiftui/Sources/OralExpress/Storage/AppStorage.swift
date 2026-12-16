@@ -44,9 +44,51 @@ final class AppStorage {
 
     // MARK: - 题库
 
+    /// 慢路径：直接解 Bundle 里的 JSON（仅在缓存缺失时使用，应在后台线程调用）。
     func loadSentencePack(name: String) -> SentencePack? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(SentencePack.self, from: data)
+    }
+
+    /// 快路径：命中二进制缓存时直接解码（比解析 JSON 快数倍），未命中则解析后回写缓存。
+    /// 缓存按 App 构建版本失效，Bundle 升级后自动重建。
+    func loadSentencePackFast(name: String) -> SentencePack? {
+        let build = Self.bundleBuild
+        let cacheURL = sentenceCacheURL(name: name, build: build)
+
+        if let data = try? Data(contentsOf: cacheURL, options: .mappedIfSafe),
+           let cached = try? PropertyListDecoder().decode(CachedPack.self, from: data),
+           cached.build == build {
+            return SentencePack(version: cached.version, total: cached.total, sentences: cached.sentences)
+        }
+
+        guard let pack = loadSentencePack(name: name) else { return nil }
+        let cached = CachedPack(build: build,
+                               version: pack.version,
+                               total: pack.total,
+                               sentences: pack.sentences)
+        if let encoded = try? PropertyListEncoder().encode(cached) {
+            try? encoded.write(to: cacheURL, options: .atomic)
+        }
+        return pack
+    }
+
+    private func sentenceCacheURL(name: String, build: String) -> URL {
+        let base = fileManager.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("pack-\(name)-\(build).bin")
+    }
+
+    private static var bundleBuild: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+        return "\(version).\(build)"
+    }
+
+    private struct CachedPack: Codable {
+        var build: String
+        var version: Int?
+        var total: Int?
+        var sentences: [Sentence]
     }
 }

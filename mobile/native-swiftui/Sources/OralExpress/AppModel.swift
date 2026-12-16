@@ -13,6 +13,9 @@ import SwiftUI
 @MainActor
 final class AppModel: ObservableObject {
 
+    /// 全局唯一实例：避免 @StateObject 的 autoclosure 多次求值产生“后台任务跑在废弃实例上”的问题
+    static let shared = AppModel()
+
     // MARK: - 常量
 
     static let totalOral = 20000
@@ -29,6 +32,8 @@ final class AppModel: ObservableObject {
 
     @Published private(set) var sentences: [Sentence] = []
     @Published var listenSentences: [Sentence] = []
+    /// 题库仍在后台解析中（用于展示加载态而非白屏/空态）
+    @Published private(set) var isLoadingSentences = false
 
     // MARK: - 当前练习状态
 
@@ -73,19 +78,18 @@ final class AppModel: ObservableObject {
     // MARK: - 生命周期
 
     init() {
-        boot()
+        // 首帧只做毫秒级的本地状态读取；题库解析延后到视图出现后由 startAsyncBoot 触发
+        prepareLocalState()
     }
 
-    func boot() {
-        guard !didBoot else { return }
-        didBoot = true
-        if let oral = storage.loadSentencePack(name: "sentences") {
-            sentences = oral.sentences
-        }
-        if let listen = storage.loadSentencePack(name: "listening") {
-            listenSentences = listen.sentences
-        }
+    /// 视图出现后调用：后台解析题库并完成启动收尾（幂等，可安全重复调用）。
+    func startAsyncBoot() {
+        guard !didBoot, sentences.isEmpty, !isLoadingSentences else { return }
+        startLoadingSentences()
+    }
 
+    /// 轻量启动：读 state.json（KB 级），立刻让 UI 有内容可渲染。
+    private func prepareLocalState() {
         var loaded = storage.loadState()
         loaded.users = loaded.users.map { $0.normalized() }
         state = loaded
@@ -93,6 +97,36 @@ final class AppModel: ObservableObject {
         if state.currentUserId == nil, let first = state.users.first {
             state.currentUserId = first.id
         }
+        if currentUser == nil {
+            showSetup = state.users.isEmpty
+        }
+    }
+
+    /// 后台解析口语题库（命中二进制缓存时几乎无感），完成后回到主线程收尾。
+    private func startLoadingSentences() {
+        guard sentences.isEmpty else { return }
+        isLoadingSentences = true
+        Task.detached(priority: .userInitiated) {
+            #if DEBUG
+            let t0 = CFAbsoluteTimeGetCurrent()
+            #endif
+            let pack = AppStorage.shared.loadSentencePackFast(name: "sentences")
+            await MainActor.run {
+                if let pack { self.sentences = pack.sentences }
+                self.isLoadingSentences = false
+                #if DEBUG
+                let ms = (CFAbsoluteTimeGetCurrent() - t0) * 1000
+                print(String(format: "[Boot] 题库就绪 +%.0fms（%d 句）", ms, pack?.sentences.count ?? 0))
+                #endif
+                self.finishBoot()
+            }
+        }
+    }
+
+    /// 题库就绪后的收尾：会话序号、阶段判定、渲染第一句、拉起云端同步。
+    private func finishBoot() {
+        guard !didBoot else { return }
+        didBoot = true
 
         guard let user = currentUser else {
             showSetup = state.users.isEmpty
@@ -116,6 +150,7 @@ final class AppModel: ObservableObject {
         renderSentence()
 
 #if DEBUG
+        showDrawer = ProcessInfo.processInfo.environment["OE_SHOW_DRAWER"] == "1"
         applyDebugPhaseOverrideIfNeeded()
 #endif
 
@@ -123,7 +158,7 @@ final class AppModel: ObservableObject {
         Task { await syncOnBoot() }
     }
 
-#if DEBUG
+    #if DEBUG
     /// 调试用：OE_FORCE_LISTEN=1 可跳过 20000 句口语进度直接进听力阶段，
     /// 便于在模拟器验证听力布局（不影响 Release，也不改变正常启动路径）。
     private func applyDebugPhaseOverrideIfNeeded() {
@@ -316,6 +351,10 @@ final class AppModel: ObservableObject {
         let sentence = nextSentence()
         currentSentence = sentence
         guard let sentence else {
+            if isLoadingSentences {
+                hintText = "正在准备题库…"
+                return
+            }
             if let user = currentUser, allDone(user) {
                 hintText = "20000 句已全部通过，正在进入听力练习…"
                 Task { await enterListeningPhase() }

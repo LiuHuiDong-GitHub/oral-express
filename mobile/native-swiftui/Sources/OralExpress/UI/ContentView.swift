@@ -30,6 +30,9 @@ struct ContentView: View {
         return max(0, bottom - top)
     }
 
+    /// 屏幕安全区（一次性缓存，避免在 body 内实时读取 UIKit 造成 AttributeGraph 更新环）
+    @State private var windowInsets: (top: CGFloat, bottom: CGFloat) = (0, 0)
+
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
@@ -78,11 +81,25 @@ struct ContentView: View {
         .onAppear {
             AudioService.shared.activateSession()
             AudioService.shared.warmUp()
+            model.startAsyncBoot()
+            refreshWindowInsets()
         }
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active { model.handleForeground() }
+            if newPhase == .active {
+                model.handleForeground()
+                refreshWindowInsets()
+            }
         }
         .onKeyPress { press in handleKeyPress(press) }
+    }
+
+    private func refreshWindowInsets() {
+        let insets = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first(where: { $0.isKeyWindow })?
+            .safeAreaInsets
+        windowInsets = (insets?.top ?? 0, insets?.bottom ?? 0)
     }
 
     // MARK: - 舞台
@@ -96,7 +113,8 @@ struct ContentView: View {
         // 原版 main.stage 的 padding-top：safe-top + 6vh（手机）/ 10vh（iPad），此时已在安全区内
         let topY = h * (isPhone ? 0.06 : 0.10)
         let micSize: CGFloat = isPhone ? 96 : 124
-        let micBottom: CGFloat = isPhone ? 108 : 30
+        // 再上移 1.1 个按钮高度；口语/听力共用同一位置
+        let micBottom: CGFloat = isPhone ? 108 + 96 * 1.1 : 30 + 124 * 1.1
         let gap: CGFloat = isPhone ? 18 : 26
         let contentWidth = min(w - 48, isPad ? 760 : 560)
 
@@ -161,8 +179,10 @@ struct ContentView: View {
         .frame(width: w, height: h, alignment: .topLeading)
         .overlay(alignment: isPhone ? .bottom : .top) {
             statsBar(isPhone: isPhone)
-                .frame(height: 46)
+                .frame(maxWidth: .infinity)
                 .background(Color.bar.ignoresSafeArea(edges: isPhone ? .bottom : .top))
+                // iPhone：下移到屏幕物理底边，下边距与内边距一致；iPad：贴状态栏下方
+                .offset(y: isPhone ? windowInsets.bottom - 1 : 0)
         }
     }
 
@@ -203,7 +223,8 @@ struct ContentView: View {
             Color.clear.frame(width: 32)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 7)
+        // 条高 = 账号头像高度(32) + 头像高度的 2%，内容垂直居中 → 上下间距一致
+        .frame(height: 32 * 1.02)
     }
 
     private func formatPercent(_ pct: Double) -> String {

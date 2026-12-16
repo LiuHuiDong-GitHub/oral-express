@@ -12,9 +12,8 @@ extension AppModel {
     // MARK: - 云同步状态（等价 updateCloudStatus + deviceInfo）
 
     var cloudStatusText: String {
-        guard Keys.hasSupabase else { return "云同步未配置" }
-        let device = Self.deviceLabel
-        return "云同步已开启（\(device)）"
+        guard Keys.hasSupabase else { return "云同步(未配置)" }
+        return "云同步(已同步)"
     }
 
     private static var deviceLabel: String {
@@ -43,7 +42,12 @@ extension AppModel {
     }
 
     func reloadListeningPack() async {
-        if let pack = AppStorage.shared.loadSentencePack(name: "listening") {
+        // 懒加载：已就绪则直接复用；首次进入听力阶段才解析 12000 句，且放后台线程
+        guard listenSentences.isEmpty else { return }
+        let pack = await Task.detached(priority: .userInitiated) {
+            AppStorage.shared.loadSentencePackFast(name: "listening")
+        }.value
+        if let pack {
             listenSentences = pack.sentences
         }
     }
