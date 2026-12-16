@@ -23,6 +23,25 @@ struct SentencePack: Codable {
     var sentences: [Sentence]
 }
 
+/// 本地暂存的云同步状态：哪些用户有未提交的进度、上次提交结果
+struct CloudSyncState: Codable {
+    /// 有本地变更、尚未成功提交到云端的用户 id
+    var dirtyUserIds: [String] = []
+    /// 上次同步动作："push"（退出提交）/ "pull"（启动拉取）
+    var lastAction: String?
+    /// 上次同步结果："ok" / "failed"
+    var lastResult: String?
+    /// 上次同步时间（ISO8601）
+    var lastAt: String?
+    /// 每个用户上次同步到的云端 updated_at，用于跳过无变化的拉取
+    var userStamps: [String: String] = [:]
+
+    /// 顶部提示词：以本地是否仍有未提交数据为准
+    var hintText: String {
+        dirtyUserIds.isEmpty ? "已云同步" : "未云同步"
+    }
+}
+
 // MARK: - Int 键的字典（编码为 JSON 对象）
 
 /// 以 Int 为键的字典，JSON 表示成对象而不是数组。

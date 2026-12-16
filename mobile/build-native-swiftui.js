@@ -79,20 +79,108 @@ function escape(value) {
   return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
-// ---------- 2. 拷贝题库 ----------
+// ---------- 2. 拷贝题库（编译为 MessagePack） ----------
+
+// 极简 MessagePack 编码器（零依赖）：覆盖 null/bool/int/float/string/array/map
+function encodeMsgPack(value) {
+  const chunks = [];
+  const push = (buf) => chunks.push(buf);
+
+  const writeUInt = (n, bytes) => {
+    const b = Buffer.alloc(bytes);
+    b.writeUIntBE(n, 0, bytes);
+    push(b);
+  };
+
+  const encodeString = (str) => {
+    const raw = Buffer.from(str, 'utf8');
+    const len = raw.length;
+    if (len < 32) push(Buffer.from([0xa0 | len]));
+    else if (len < 256) push(Buffer.from([0xd9, len]));
+    else if (len < 65536) { push(Buffer.from([0xda])); writeUInt(len, 2); }
+    else { push(Buffer.from([0xdb])); writeUInt(len, 4); }
+    push(raw);
+  };
+
+  const encodeInt = (n) => {
+    if (Number.isSafeInteger(n)) {
+      if (n >= 0 && n <= 0x7f) push(Buffer.from([n]));
+      else if (n < 0 && n >= -32) push(Buffer.from([0xe0 | (n + 32)]));
+      else if (n >= 0) {
+        if (n <= 0xff) push(Buffer.from([0xcc, n]));
+        else if (n <= 0xffff) { push(Buffer.from([0xcd])); writeUInt(n, 2); }
+        else if (n <= 0xffffffff) { push(Buffer.from([0xce])); writeUInt(n, 4); }
+        else { push(Buffer.from([0xcf])); const b = Buffer.alloc(8); b.writeBigUInt64BE(BigInt(n)); push(b); }
+      } else {
+        if (n >= -0x80) push(Buffer.from([0xd0, n & 0xff]));
+        else if (n >= -0x8000) { push(Buffer.from([0xd1])); const b = Buffer.alloc(2); b.writeInt16BE(n); push(b); }
+        else if (n >= -0x80000000) { push(Buffer.from([0xd2])); const b = Buffer.alloc(4); b.writeInt32BE(n); push(b); }
+        else { push(Buffer.from([0xd3])); const b = Buffer.alloc(8); b.writeBigInt64BE(BigInt(n)); push(b); }
+      }
+      return;
+    }
+    // 浮点
+    push(Buffer.from([0xcb]));
+    const b = Buffer.alloc(8);
+    b.writeDoubleBE(n);
+    push(b);
+  };
+
+  const encodeAny = (v) => {
+    if (v === null || v === undefined) { push(Buffer.from([0xc0])); return; }
+    if (typeof v === 'boolean') { push(Buffer.from([v ? 0xc3 : 0xc2])); return; }
+    if (typeof v === 'number') { encodeInt(v); return; }
+    if (typeof v === 'string') { encodeString(v); return; }
+    if (Array.isArray(v)) {
+      const len = v.length;
+      if (len < 16) push(Buffer.from([0x90 | len]));
+      else if (len < 65536) { push(Buffer.from([0xdc])); writeUInt(len, 2); }
+      else { push(Buffer.from([0xdd])); writeUInt(len, 4); }
+      v.forEach(encodeAny);
+      return;
+    }
+    if (typeof v === 'object') {
+      const entries = Object.entries(v).filter(([, val]) => val !== undefined);
+      const len = entries.length;
+      if (len < 16) push(Buffer.from([0x80 | len]));
+      else if (len < 65536) { push(Buffer.from([0xde])); writeUInt(len, 2); }
+      else { push(Buffer.from([0xdf])); writeUInt(len, 4); }
+      for (const [k, val] of entries) {
+        encodeString(k);
+        encodeAny(val);
+      }
+      return;
+    }
+    throw new Error(`无法编码的类型: ${typeof v}`);
+  };
+
+  encodeAny(value);
+  return Buffer.concat(chunks);
+}
+
+function buildMsgPackPack(name) {
+  const from = path.join(repoRoot, 'data', `${name}.json`);
+  const to = path.join(resourcesRoot, `${name}.msgpack`);
+  if (!fs.existsSync(from)) {
+    console.warn(`缺少题库: ${from}`);
+    return;
+  }
+  const json = JSON.parse(fs.readFileSync(from, 'utf8'));
+  const payload = {
+    version: json.version,
+    kind: name,
+    total: json.total,
+    sentences: json.sentences
+  };
+  const buf = encodeMsgPack(payload);
+  fs.writeFileSync(to, buf);
+  console.log(`题库已编译为 MessagePack: ${to}（${json.sentences.length} 句，${(buf.length / 1048576).toFixed(2)} MB）`);
+}
 
 function copyResources() {
   ensureDir(resourcesRoot);
-  for (const name of ['sentences.json', 'listening.json']) {
-    const from = path.join(repoRoot, 'data', name);
-    const to = path.join(resourcesRoot, name);
-    if (fs.existsSync(from)) {
-      fs.copyFileSync(from, to);
-      console.log(`题库已同步: ${to}`);
-    } else {
-      console.warn(`缺少题库: ${from}`);
-    }
-  }
+  buildMsgPackPack('sentences');
+  buildMsgPackPack('listening');
   ensureLaunchBackgroundColor();
 }
 
@@ -169,7 +257,7 @@ function uid(key) {
 
 function generateProject() {
   const swiftFiles = walkSwift(sourcesRoot).sort();
-  const resourceFiles = ['sentences.json', 'listening.json']
+  const resourceFiles = ['sentences.msgpack', 'listening.msgpack']
     .map((name) => path.join(resourcesRoot, name))
     .filter((p) => fs.existsSync(p));
 

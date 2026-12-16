@@ -84,12 +84,12 @@ struct DrawerView: View {
             }
 
             Button {
-                model.exportMarkdown()
+                model.exportDocx()
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.down.to.line")
                         .font(.system(size: 13, weight: .semibold))
-                    Text(model.phase == .listening ? "下载 12000 句听力 .md" : "下载 20000 句 .md")
+                    Text("下载句本")
                         .font(.system(size: 14))
                 }
                 .foregroundStyle(Color(red: 0.961, green: 0.961, blue: 0.957))
@@ -120,25 +120,6 @@ struct DrawerView: View {
             }
             .disabled(model.currentUser == nil)
             .padding(.top, 12)
-
-            Button {
-                model.manualSync()
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "icloud")
-                        .font(.system(size: 13, weight: .semibold))
-                    Text(model.cloudStatusText)
-                        .font(.system(size: 14))
-                }
-                .foregroundStyle(Color(red: 0.961, green: 0.961, blue: 0.957))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(Color.white.opacity(0.05))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.1), lineWidth: 1))
-            }
-            .padding(.top, 12)
-            .accessibilityHint("点击手动同步")
 
             Button {
                 model.togglePhase()

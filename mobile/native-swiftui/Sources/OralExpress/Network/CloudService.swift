@@ -8,6 +8,7 @@
 //   - 阶段按 __updatedAt 较新者；会话序号取最大；__syncVersion 乐观锁。
 
 import Foundation
+import Compression
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -15,6 +16,16 @@ import UIKit
 final class CloudService {
 
     static let shared = CloudService()
+
+    /// 专用会话：短超时、主机并发 6，避免首次 DNS/TLS 握手阻塞 UI。
+    private let session: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 6
+        config.timeoutIntervalForResource = 12
+        config.httpMaximumConnectionsPerHost = 6
+        config.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        return URLSession(configuration: config)
+    }()
 
     private var tableURL: URL? {
         guard Keys.hasSupabase, let url = URL(string: Keys.supabaseURL) else { return nil }
@@ -56,7 +67,7 @@ final class CloudService {
         request.timeoutInterval = 12
         headers().forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
 
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
+        guard let (data, response) = try? await session.data(for: request),
               let http = response as? HTTPURLResponse,
               (200..<300).contains(http.statusCode) else { return .failed }
 
@@ -74,28 +85,105 @@ final class CloudService {
     }
 
     /// 推送当前用户进度（按 user_name upsert）。
-    func push(user: User) async -> Bool {
-        guard let url = tableURL else { return false }
+    /// 返回推送时的 updated_at（本地生成，可作为下次拉取的比较基准）；nil 表示失败。
+    func push(user: User) async -> String? {
+        guard let url = tableURL else { return nil }
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         components?.queryItems = [URLQueryItem(name: "on_conflict", value: "user_name")]
-        guard let finalURL = components?.url else { return false }
+        guard let finalURL = components?.url else { return nil }
         var encoded = user
-        encoded.updatedAt = Self.timestamp()
+        let ts = Self.timestamp()
+        encoded.updatedAt = ts
         guard let encodedData = try? JSONEncoder().encode(encoded),
-              let stateObject = try? JSONSerialization.jsonObject(with: encodedData) else { return false }
-        let body: [[String: Any]] = [["user_name": user.name, "state": stateObject, "updated_at": encoded.updatedAt]]
-        guard let bodyData = try? JSONSerialization.data(withJSONObject: body) else { return false }
+              let stateObject = try? JSONSerialization.jsonObject(with: encodedData) else { return nil }
+        let body: [[String: Any]] = [["user_name": user.name, "state": stateObject, "updated_at": ts]]
+        guard let rawBody = try? JSONSerialization.data(withJSONObject: body) else { return nil }
 
         var request = URLRequest(url: finalURL)
         request.httpMethod = "POST"
-        request.timeoutInterval = 12
-        request.httpBody = bodyData
+        request.timeoutInterval = 6
+        request.httpBody = rawBody
         headers(extra: ["Prefer": "resolution=merge-duplicates,return=minimal"])
             .forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
 
-        guard let (_, response) = try? await URLSession.shared.data(for: request),
-              let http = response as? HTTPURLResponse else { return false }
-        return (200..<300).contains(http.statusCode)
+        guard let (_, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse else { return nil }
+        return (200..<300).contains(http.statusCode) ? ts : nil
+    }
+
+    // MARK: - 批量同步（减少往返 + 跳过未变化用户）
+
+    /// 只取各用户的 updated_at（极小响应），用于判断是否需要拉取 state。
+    /// 返回 nil 表示请求失败。
+    func pullStamps(names: [String]) async -> [String: String]? {
+        guard let tableURL, var components = URLComponents(url: tableURL, resolvingAgainstBaseURL: false) else {
+            return nil
+        }
+        guard let list = Self.inList(names) else { return [:] }
+        components.queryItems = [
+            URLQueryItem(name: "select", value: "user_name,updated_at"),
+            URLQueryItem(name: "user_name", value: "in.(\(list))")
+        ]
+        guard let url = components.url else { return nil }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 6
+        headers().forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
+
+        guard let (data, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse,
+              (200..<300).contains(http.statusCode) else { return nil }
+        guard let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else { return nil }
+        var stamps: [String: String] = [:]
+        for row in rows {
+            guard let name = row["user_name"] as? String else { continue }
+            stamps[name] = row["updated_at"] as? String ?? ""
+        }
+        return stamps
+    }
+
+    /// 一次请求拉取多个用户的完整 state（仅对 stamps 变化的用户调用）。
+    func pullStates(names: [String]) async -> [String: User] {
+        guard let tableURL, var components = URLComponents(url: tableURL, resolvingAgainstBaseURL: false) else {
+            return [:]
+        }
+        guard let list = Self.inList(names) else { return [:] }
+        components.queryItems = [
+            URLQueryItem(name: "select", value: "user_name,state,updated_at"),
+            URLQueryItem(name: "user_name", value: "in.(\(list))")
+        ]
+        guard let url = components.url else { return [:] }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 8
+        headers().forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
+
+        guard let (data, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse,
+              (200..<300).contains(http.statusCode) else { return [:] }
+        guard let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else { return [:] }
+        var result: [String: User] = [:]
+        for row in rows {
+            guard let name = row["user_name"] as? String,
+                  let state = row["state"],
+                  let stateData = try? JSONSerialization.data(withJSONObject: state),
+                  var user = try? JSONDecoder().decode(User.self, from: stateData) else { continue }
+            user = user.normalized()
+            user.updatedAt = row["updated_at"] as? String ?? user.updatedAt
+            result[name] = user
+        }
+        return result
+    }
+
+    /// PostgREST 的 in.(...) 列表，需要给含逗号/括号/引号的用户名加双引号
+    private static func inList(_ names: [String]) -> String? {
+        guard !names.isEmpty else { return nil }
+        return names.map { name -> String in
+            if name.contains(where: { ",()\" ".contains($0) }) {
+                return "\"" + name.replacingOccurrences(of: "\"", with: "\\\"") + "\""
+            }
+            return name
+        }.joined(separator: ",")
     }
 
     // MARK: - 合并（等价原版 cloud.js mergeUser）
@@ -245,7 +333,7 @@ final class CloudService {
         request.timeoutInterval = 12
         headers(extra: ["Prefer": "return=minimal"]).forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
         request.httpBody = try JSONSerialization.data(withJSONObject: rows)
-        let (_, response) = try await URLSession.shared.data(for: request)
+        let (_, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw URLError(.badServerResponse)
         }

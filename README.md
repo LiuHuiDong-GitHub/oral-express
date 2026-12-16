@@ -52,10 +52,17 @@ xcodebuild -project OralExpress.xcodeproj -scheme OralExpressApp \
 
 进度按用户名存于 Supabase `public.progress`（`user_name` 主键 + `state` jsonb）
 
-- 启动后自动拉取当前用户云端进度并合并（只在云端有更多进度时才落盘，绝不上传空进度覆盖云端）
-- 新建同名用户时会主动认领云端旧进度
-- 抽屉底部「云同步(已同步)」可点击手动同步（拉取 + 推送）
-- 抽屉按钮自上而下：添加用户 → 下载 .md → 删除当前用户 → 云同步 → 下一阶段
+- **退出即提交**：练习进度先暂存在 App 目录（`state.json` + `cloud-sync.json` 脏标记），App 进入后台（用户退出软件）时自动把暂存进度提交到云端
+- **打开即拉取**：下次启动后在后台立即同步云端到本地，并更新本地暂存
+- **状态提示**：界面顶部显示「已云同步 / 未云同步」，以本地是否仍有未提交数据为准
+- **添加用户**：新建用户后立即同步一次该用户的线上进度（云端有则认领合并，无则上传占据用户名）
+- **链路优化**：先只查 `updated_at`（极小响应）判断是否需要拉取，未变化的用户跳过 state 下载；全部用户一次批量请求；固定短超时 + 连接复用
+- 抽屉按钮自上而下：添加用户 → 下载句本 → 删除当前用户 → 下一阶段
+
+## 题库与句本
+
+- 句子存放在 **MessagePack 二进制文件**（`Resources/sentences.msgpack` / `listening.msgpack`），由 `node mobile/build-native-swiftui.js` 从 `data/*.json` 编译生成，App 运行时直接解码 MessagePack
+- 不再用 .md 存储句子；点「下载句本」时才把题库导出为 **.docx** 下载
 
 ## 调试入口（仅 Debug）
 
@@ -65,6 +72,7 @@ xcodebuild -project OralExpress.xcodeproj -scheme OralExpressApp \
 | `OE_FAKE_FEEDBACK=1` | 模拟听力答错后的展示（不揭示原句，仅提示重试） |
 | `OE_FAKE_ORAL_WRONG=1` | 模拟口语第 2 次说错（中文 + 英文原句同时显示） |
 | `OE_SHOW_DRAWER=1` | 启动即打开抽屉，便于检查抽屉布局 |
+| `OE_EXPORT_MD=1` | 启动时把句本 .docx 写到 Documents，便于核对导出格式 |
 
 ```bash
 SIMCTL_CHILD_OE_FORCE_LISTEN=1 xcrun simctl launch booted com.oralexpress.native

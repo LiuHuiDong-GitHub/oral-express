@@ -42,10 +42,35 @@ final class AppStorage {
         }
     }
 
+    // MARK: - 云同步暂存（脏标记 + 上次提交结果）
+
+    private var cloudSyncURL: URL {
+        documentsURL.appendingPathComponent("cloud-sync.json")
+    }
+
+    func loadCloudSync() -> CloudSyncState {
+        guard let data = try? Data(contentsOf: cloudSyncURL),
+              let s = try? JSONDecoder().decode(CloudSyncState.self, from: data) else {
+            return CloudSyncState()
+        }
+        return s
+    }
+
+    func saveCloudSync(_ s: CloudSyncState) {
+        guard let data = try? JSONEncoder().encode(s) else { return }
+        try? data.write(to: cloudSyncURL, options: .atomic)
+    }
+
     // MARK: - 题库
 
-    /// 慢路径：直接解 Bundle 里的 JSON（仅在缓存缺失时使用，应在后台线程调用）。
+    /// 慢路径：解析 Bundle 内的题库文件（MessagePack 为主，兼容旧的 JSON）。
+    /// 仅在缓存缺失时使用，应在后台线程调用。
     func loadSentencePack(name: String) -> SentencePack? {
+        if let url = Bundle.main.url(forResource: name, withExtension: "msgpack"),
+           let data = try? Data(contentsOf: url, options: .mappedIfSafe),
+           let pack = MsgPack.decodeSentencePack(data) {
+            return pack
+        }
         guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(SentencePack.self, from: data)
