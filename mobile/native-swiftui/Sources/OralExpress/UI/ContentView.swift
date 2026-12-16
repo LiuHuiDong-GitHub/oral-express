@@ -3,7 +3,7 @@
 //
 //   - main.stage 是纵向流式 + 垂直居中，底部固定留 240pt 给麦克风（≈原版 padding-bottom 240px）
 //   - 方块间距 gap：手机 18 / iPad 26
-//   - 麦克风沉底：iPhone 96pt、bottom 108；iPad 124pt、bottom 36
+//   - 麦克风沉底：iPhone 105.6pt、iPad 142.6pt，并额外上移自身高度 16%
 //   - iPhone（<=600）顶栏移到底部避开刘海；iPad（>=700）顶栏在顶部
 //   - 英文 手机 30 / iPad 38，中文 手机 18 / iPad 22；听力英文 24、中文 16
 //   - 听力：句子在上、纠正在下，iPhone 的纠错整体上移 30pt
@@ -140,9 +140,11 @@ struct ContentView: View {
         let isListen = model.phase == .listening
         // 原版 main.stage 的 padding-top：safe-top + 6vh（手机）/ 10vh（iPad），此时已在安全区内
         let topY = h * (isPhone ? 0.06 : 0.10)
-        let micSize: CGFloat = isPhone ? 96 : 124
-        // 再上移 1.1 个按钮高度；口语/听力共用同一位置
-        let micBottom: CGFloat = isPhone ? 108 + 96 * 1.1 : 30 + 124 * 1.1
+        // 麦克风尺寸：iPhone 96→105.6（+10%）、iPad 124→142.6（+15%）
+        let micSize: CGFloat = isPhone ? 96 * 1.10 : 124 * 1.15
+        // 再上移 1.1 个按钮高度，并额外上移自身高度的 16%；口语/听力共用同一位置
+        let micLift: CGFloat = micSize * 0.16
+        let micBottom: CGFloat = isPhone ? 108 + micSize * 1.1 : 30 + micSize * 1.1
         let gap: CGFloat = isPhone ? 18 : 26
         let contentWidth = min(w - 48, isPad ? 760 : 560)
 
@@ -170,7 +172,7 @@ struct ContentView: View {
                 onRelease: { model.stopRecordingForPhase() }
             )
             .frame(width: w)
-            .offset(y: h - micBottom - micSize - 24)
+            .offset(y: h - micBottom - micSize - 24 - micLift)
 
             VStack(spacing: 0) {
                 Text(caption(isListen: isListen))
@@ -189,7 +191,7 @@ struct ContentView: View {
             }
             .frame(width: w)
             // 交互提示再下移一个文字行高（约 1.35 倍字号）
-            .offset(y: h - micBottom - 12 + (isPhone ? 16 : 14))
+            .offset(y: h - micBottom - 12 + (isPhone ? 16 : 14) - micLift)
 
             // --- 听力：整片句子区点一下即复播（原来那个喇叭按钮已移除）---
             if isListen, model.currentSentence != nil {
