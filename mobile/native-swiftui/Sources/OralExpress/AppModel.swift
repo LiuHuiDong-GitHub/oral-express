@@ -324,7 +324,7 @@ final class AppModel: ObservableObject {
     }
 
     #if DEBUG
-    /// 调试用：OE_FORCE_LISTEN=1 可跳过 20000 句口语进度直接进听力阶段，
+    /// 调试用：OE_FORCE_LISTEN=1 可跳过 15000 句口语进度直接进听力阶段，
     /// 便于在模拟器验证听力布局（不影响 Release，也不改变正常启动路径）。
     private func applyDebugPhaseOverrideIfNeeded() {
         let env = ProcessInfo.processInfo.environment
