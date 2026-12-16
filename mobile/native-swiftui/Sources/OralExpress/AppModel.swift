@@ -73,7 +73,24 @@ final class AppModel: ObservableObject {
     @Published var toast: String?
 
     /// 顶部云同步状态提示（"已云同步" / "未云同步"）
+    /// 顶部云同步状态提示（"已云同步" / "未云同步"），出现后 3 秒自动消失
     @Published private(set) var cloudHintText: String = "已云同步"
+    @Published private(set) var cloudHintVisible = false
+    private var cloudHintTask: Task<Void, Never>?
+
+    /// 刷新顶部云同步提示并显示 3 秒（云端状态改变、退出提交、手动同步完成时调用）
+    private func flashCloudHint() {
+        if cloudHintText != cloudSync.hintText {
+            cloudHintText = cloudSync.hintText
+        }
+        cloudHintVisible = true
+        cloudHintTask?.cancel()
+        cloudHintTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard !Task.isCancelled else { return }
+            await MainActor.run { self?.cloudHintVisible = false }
+        }
+    }
     /// 本地暂存的云同步状态（脏用户列表 + 上次结果）
     private var cloudSync: CloudSyncState = CloudSyncState()
     /// 云端合并发生在答题过程中时置位，等下一次渲染再刷新界面
@@ -92,7 +109,7 @@ final class AppModel: ObservableObject {
     init() {
         BootTrace.mark("AppModel.init 入口")
         cloudSync = storage.loadCloudSync()
-        cloudHintText = cloudSync.hintText
+        flashCloudHint()
         // 首帧只做毫秒级的本地状态读取；题库解析延后到视图出现后由 startAsyncBoot 触发
         prepareLocalState()
         BootTrace.mark("本地状态就绪（state.json 已读取）")
@@ -264,14 +281,14 @@ final class AppModel: ObservableObject {
                 cloudSync.dirtyUserIds.removeAll { $0 == userID }
                 cloudSync.userStamps[name] = ts
                 saveCloudSync()
-                cloudHintText = cloudSync.hintText
+                flashCloudHint()
             }
         case .found(let remote):
             let merged = CloudService.shared.merge(local: local, remote: remote)
             applyMergedUser(merged, localID: userID, render: true)
             cloudSync.dirtyUserIds.removeAll { $0 == userID }
             saveCloudSync()
-            cloudHintText = cloudSync.hintText
+            flashCloudHint()
             showToast("已恢复「\(local.name)」云端进度：完成 \(stats(local).done) 句")
         }
     }
@@ -343,7 +360,7 @@ final class AppModel: ObservableObject {
         cloudSync.dirtyUserIds.removeAll { !existingIDs.contains($0) }
         guard !cloudSync.dirtyUserIds.isEmpty else {
             saveCloudSync()
-            cloudHintText = cloudSync.hintText
+            flashCloudHint()
             return
         }
         BootTrace.mark("开始推送 \(cloudSync.dirtyUserIds.count) 个用户的进度")
@@ -395,7 +412,7 @@ final class AppModel: ObservableObject {
         cloudSync.lastResult = cloudSync.dirtyUserIds.isEmpty ? "ok" : "failed"
         cloudSync.lastAt = CloudService.timestamp()
         saveCloudSync()
-        cloudHintText = cloudSync.hintText
+        flashCloudHint()
         BootTrace.mark("推送结束，剩余 \(cloudSync.dirtyUserIds.count) 个用户待提交")
         if !cloudSync.dirtyUserIds.isEmpty {
             showToast("云同步提交失败，下次退出会重试")
@@ -472,7 +489,7 @@ final class AppModel: ObservableObject {
         cloudSync.lastResult = "ok"
         cloudSync.lastAt = CloudService.timestamp()
         saveCloudSync()
-        cloudHintText = cloudSync.hintText
+        flashCloudHint()
         BootTrace.mark("云端同步结束（本地已是最新）")
     }
 
@@ -486,7 +503,7 @@ final class AppModel: ObservableObject {
         cloudSync.dirtyUserIds.append(userID)
         cloudSync.lastResult = "pending"
         saveCloudSync()
-        cloudHintText = cloudSync.hintText
+        flashCloudHint()
     }
 
     /// 应用云端合并结果。
@@ -555,7 +572,7 @@ final class AppModel: ObservableObject {
         cloudSync.dirtyUserIds.removeAll { $0 == id }
         if let removedName { cloudSync.userStamps.removeValue(forKey: removedName) }
         saveCloudSync()
-        cloudHintText = cloudSync.hintText
+        flashCloudHint()
         persist(false)
         if state.currentUserId == nil {
             showSetup = true

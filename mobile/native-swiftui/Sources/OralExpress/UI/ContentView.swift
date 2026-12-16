@@ -44,25 +44,28 @@ struct ContentView: View {
                     .animation(.easeInOut(duration: 0.28), value: model.showDrawer)
                     .zIndex(20)
 
-                // 顶部云同步状态提示（退出自动提交 / 打开自动拉取）
-                HStack(spacing: 0) {
-                    Text(model.cloudHintText == "已云同步" ? "☁ 已云同步" : "☁ 未云同步（退出时自动提交）")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(model.cloudHintText == "已云同步"
-                                         ? Color(0x166534)
-                                         : Color(0x991b1b))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 5)
-                        .background(model.cloudHintText == "已云同步"
-                                    ? Color(0x166534).opacity(0.12)
-                                    : Color(0x991b1b).opacity(0.12))
-                        .clipShape(Capsule())
-                    Spacer(minLength: 0)
+                // 顶部云同步状态提示：居中显示，出现后 3 秒自动消失
+                if model.cloudHintVisible {
+                    HStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        Text(model.cloudHintText == "已云同步" ? "☁ 已云同步" : "☁ 未云同步（退出时自动提交）")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(model.cloudHintText == "已云同步"
+                                             ? Color(0x166534)
+                                             : Color(0x991b1b))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(model.cloudHintText == "已云同步"
+                                        ? Color(0x166534).opacity(0.12)
+                                        : Color(0x991b1b).opacity(0.12))
+                            .clipShape(Capsule())
+                        Spacer(minLength: 0)
+                    }
+                    // iPad 的统计栏在顶部，需要让开一条高度；iPhone 统计栏在底部，直接贴状态栏下方
+                    .padding(.top, size.width > 600 ? 44 : 6)
+                    .transition(.opacity)
+                    .animation(.easeInOut(duration: 0.25), value: model.cloudHintVisible)
                 }
-                // iPad 的统计栏在顶部，需要让开一条高度；iPhone 统计栏在底部，直接贴状态栏下方
-                .padding(.top, size.width > 600 ? 44 : 6)
-                .padding(.leading, 16)
-                .zIndex(25)
 
                 if model.showDrawer {
                     Color.black.opacity(0.2)
