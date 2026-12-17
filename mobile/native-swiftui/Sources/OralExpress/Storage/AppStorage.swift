@@ -83,19 +83,22 @@ final class AppStorage {
     }
 
     /// 快路径：命中二进制缓存时直接解码（比解析 JSON 快数倍），未命中则解析后回写缓存。
-    /// 缓存按 App 构建版本失效，Bundle 升级后自动重建。
+    /// 缓存按「构建版本 + 题库文件指纹」失效：题库重编后即使 App 版本号不变也会重建。
     func loadSentencePackFast(name: String) -> SentencePack? {
+        // 缓存 key 必须同时包含「构建号 + 题库文件指纹」：
+        // 只按构建号失效时，题库内容换了而版本号没升，旧缓存会继续命中，导致练习时出现旧题目。
         let build = Self.bundleBuild
-        let cacheURL = sentenceCacheURL(name: name, build: build)
+        let fingerprint = Self.packFingerprint(name: name)
+        let cacheURL = sentenceCacheURL(name: name, key: "\(build)-\(fingerprint)")
 
         if let data = try? Data(contentsOf: cacheURL, options: .mappedIfSafe),
            let cached = try? PropertyListDecoder().decode(CachedPack.self, from: data),
            cached.build == build {
-            BootTrace.mark("题库二进制缓存命中（\(name)）")
+            BootTrace.mark("题库二进制缓存命中（\(name)，\(fingerprint)）")
             return SentencePack(version: cached.version, total: cached.total, sentences: cached.sentences)
         }
 
-        BootTrace.mark("题库缓存未命中，开始解析 JSON（\(name)）")
+        BootTrace.mark("题库缓存未命中，开始解析题库（\(name)）")
         guard let pack = loadSentencePack(name: name) else { return nil }
         let cached = CachedPack(build: build,
                                version: pack.version,
@@ -103,14 +106,39 @@ final class AppStorage {
                                sentences: pack.sentences)
         if let encoded = try? PropertyListEncoder().encode(cached) {
             try? encoded.write(to: cacheURL, options: .atomic)
+            pruneStaleCache(name: name, keeping: cacheURL)
         }
-        BootTrace.mark("JSON 解析完成并写入二进制缓存（\(name)）")
+        BootTrace.mark("msgpack 解析完成并写入二进制缓存（\(name)）")
         return pack
     }
 
-    private func sentenceCacheURL(name: String, build: String) -> URL {
+    /// 清理同一题库的历史缓存（旧 key 的文件），避免题库重编后旧缓存永远堆积。
+    private func pruneStaleCache(name: String, keeping current: URL) {
+        let dir = fileManager.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        guard let files = try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+        let prefix = "pack-\(name)-"
+        for f in files where f.lastPathComponent.hasPrefix(prefix) && f != current {
+            try? fileManager.removeItem(at: f)
+        }
+    }
+
+    private func sentenceCacheURL(name: String, key: String) -> URL {
         let base = fileManager.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("pack-\(name)-\(build).bin")
+        return base.appendingPathComponent("pack-\(name)-\(key).bin")
+    }
+
+    /// 题库文件指纹：文件大小 + 头部 256 字节采样，题库重编后必然变化。
+    private static func packFingerprint(name: String) -> String {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "msgpack"),
+              let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let size = attrs[.size] as? Int else { return "0" }
+        var hash: UInt32 = 2_166_136_261
+        if let handle = try? FileHandle(forReadingFrom: url) {
+            let head = handle.readData(ofLength: 256)
+            try? handle.close()
+            for b in head { hash = (hash ^ UInt32(b)) &* 16_777_619 }
+        }
+        return "\(size)-\(String(hash, radix: 16))"
     }
 
     private static var bundleBuild: String {
