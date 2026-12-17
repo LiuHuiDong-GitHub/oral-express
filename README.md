@@ -1,4 +1,7 @@
-# 口语直通车 · iPhone / iPad 原生版（SwiftUI）
+# oral-express
+口语直通车。一款让人连续练习15天可以流畅说英语口语、面试、雅思7.5口语的AI口语软件，神经网络设计模式分布大脑知识。让人脑高效、全面速会英语
+
+## 原生版（iPhone / iPad · SwiftUI）
 
 CET-4 英语口语 / 听力训练 App，原生 SwiftUI 实现，替代早期的 WKWebView 版本
 本仓库只保留原生工程，webview 旧代码已移除
