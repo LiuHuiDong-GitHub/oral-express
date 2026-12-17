@@ -73,7 +73,7 @@ struct ContentView: View {
                         .zIndex(19)
                         .onTapGesture { model.showDrawer = false }
 
-                    DrawerView(model: model, isPhone: size.width <= 600)
+                    DrawerView(model: model)
                         .frame(width: drawerWidth(for: size), height: size.height)
                         .background(Color.drawer)
                         .transition(.move(edge: .leading))
@@ -146,18 +146,21 @@ struct ContentView: View {
         let micLift: CGFloat = micSize * 0.16
         let micBottom: CGFloat = isPhone ? 108 + micSize * 1.1 : 30 + micSize * 1.1
         let gap: CGFloat = isPhone ? 18 : 26
-        let contentWidth = min(w - 48, isPad ? 760 : 560)
+        // 前 6% 超长中文句：收窄左右边距，让 3 行字号不至于太小、行数也不会过多
+        let isSuperLongZh = !isListen && model.isSuperLongOralSentence(model.currentSentence)
+        let sideMargin: CGFloat = isSuperLongZh ? 16 : 24
+        let contentWidth = min(w - sideMargin * 2, isPad ? 760 : 560)
 
         return ZStack(alignment: .topLeading) {
             // --- 内容区：在 [topY, h-240] 区间垂直居中（原版 main.stage 的 justify-content: center） ---
             VStack(spacing: gap) {
                 if isListen {
-                    sentenceSection(isListen: true, isPhone: isPhone, isPad: isPad)
+                    sentenceSection(isListen: true, isPhone: isPhone, isPad: isPad, textWidth: contentWidth)
                     feedbackSection(isListen: true, isPhone: isPhone)
                         .padding(.top, isPhone ? -30 : 0)
                 } else {
                     feedbackSection(isListen: false, isPhone: isPhone)
-                    sentenceSection(isListen: false, isPhone: isPhone, isPad: isPad)
+                    sentenceSection(isListen: false, isPhone: isPhone, isPad: isPad, textWidth: contentWidth)
                 }
             }
             .frame(width: contentWidth, height: max(0, h - topY - 240), alignment: .center)
@@ -167,7 +170,7 @@ struct ContentView: View {
             MicButton(
                 size: micSize,
                 isRecording: model.isRecording,
-                isEnabled: model.currentSentence != nil && !model.isThinking,
+                isEnabled: model.currentSentence != nil && !model.isThinking && !model.isWaitingAdvance,
                 onPress: { model.startRecordingForPhase() },
                 onRelease: { model.stopRecordingForPhase() }
             )
@@ -324,13 +327,26 @@ struct ContentView: View {
 
     // MARK: - 句子区
 
-    private func sentenceSection(isListen: Bool, isPhone: Bool, isPad: Bool) -> some View {
+    private func sentenceSection(isListen: Bool, isPhone: Bool, isPad: Bool, textWidth: CGFloat) -> some View {
         // 口语阶段的中文原句再小一号（-2pt），听力的中文字号不变
         let primarySize: CGFloat = isListen ? 24 : (isPhone ? 26 : 34)
         let secondarySize: CGFloat = isListen ? 16 : (isPhone ? 18 : 22)
         let maxTextWidth: CGFloat = isPad ? 700 : 560
         // 英文原句是否被遮罩（口语：首次说错前 / 听力：通过前）
         let hideEnglish = model.coversOn
+        // 口语中文原句的自适应字号：普通长句最多 2 行、前 6% 超长句最多 3 行且边距收窄
+        let superLongZh = model.isSuperLongOralSentence(model.currentSentence)
+        let zhMaxLines = isListen ? 6 : (superLongZh ? 3 : 2)
+        // 测量必须用「实际可用宽度」：超长句用收窄边距后的宽度，其余受 contentWidth 约束
+        let zhWidth = min(maxTextWidth, textWidth)
+        let zhText = model.currentSentence?.zhText ?? ""
+        let zhFontSize = isListen
+            ? secondarySize
+            : SentenceFit.fittedFontSize(text: zhText,
+                                         base: primarySize,
+                                         minSize: primarySize * 0.58,
+                                         width: zhWidth - 2,
+                                         maxLines: zhMaxLines)
 
         return VStack(spacing: 0) {
             if isListen {
@@ -355,13 +371,13 @@ struct ContentView: View {
                 }
             } else {
                 // 口语：中文提示在上（主样式，始终显示），英文原句在下（次样式，遮罩时隐藏）
-                Text(model.currentSentence?.zhText ?? "")
-                    .font(.system(size: primarySize, weight: .medium))
+                Text(zhText)
+                    .font(.system(size: zhFontSize, weight: .medium))
                     .foregroundStyle(Color.ink)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.65)
-                    .frame(maxWidth: maxTextWidth)
+                    .lineLimit(zhMaxLines)
+                    .minimumScaleFactor(0.75)
+                    .frame(maxWidth: zhWidth)
 
                 if !hideEnglish {
                     Text(model.currentSentence?.en ?? "")

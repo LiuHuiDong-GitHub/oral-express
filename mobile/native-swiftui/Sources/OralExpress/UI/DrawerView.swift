@@ -10,7 +10,6 @@ private let showNextStageButton = false
 
 struct DrawerView: View {
     @ObservedObject var model: AppModel
-    let isPhone: Bool
 
     @State private var showAddForm = false
     @State private var newName = ""

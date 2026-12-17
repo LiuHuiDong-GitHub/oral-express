@@ -34,7 +34,7 @@ final class AudioService {
         do {
             try session.setCategory(.playAndRecord,
                                     mode: .default,
-                                    options: [.defaultToSpeaker, .allowBluetooth, .mixWithOthers])
+                                    options: [.defaultToSpeaker, .allowBluetoothHFP, .mixWithOthers])
             try session.setActive(true, options: [])
             return true
         } catch {
@@ -137,9 +137,5 @@ final class AudioService {
         let rate = sampleRate
         lock.unlock()
         return (samples, rate)
-    }
-
-    func cancelRecording() {
-        _ = stopRecording()
     }
 }

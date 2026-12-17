@@ -35,8 +35,12 @@ final class AppModel: ObservableObject {
 
     @Published private(set) var sentences: [Sentence] = []
     @Published var listenSentences: [Sentence] = []
+    /// 听力题库正在后台解析（避免重复拉起加载任务、避免渲染错误空态）
+    private var isLoadingListeningPack = false
     /// 题库仍在后台解析中（用于展示加载态而非白屏/空态）
     @Published private(set) var isLoadingSentences = false
+    /// 口语中文原句长度分档：≤ 该字符数算普通长句（最多 2 行）；> 该值为超长句（最多 3 行）
+    @Published private(set) var oralZhTwoLineLimit: Int = 45
     /// 云端同步先于题库完成并合并了进度，待题库就绪后再渲染首屏
     private var pendingSyncRender = false
 
@@ -109,13 +113,11 @@ final class AppModel: ObservableObject {
     }
     /// 本地暂存的云同步状态（脏用户列表 + 上次结果）
     private var cloudSync: CloudSyncState = CloudSyncState()
-    /// 云端合并发生在答题过程中时置位，等下一次渲染再刷新界面
-    private var needsRenderAfterBusy = false
 
-    // 录音/判题快照（录音期间界面被云端同步刷新也不跑偏）
+    // 口语说对后自动进入下一句的等待窗口内，禁止新的录音（避免录音与换句冲突）
+    @Published private(set) var isWaitingAdvance = false
+    // 录音/判题快照（录音期间界面被云端同步刷新也不跑偏；判题用快照句子）
     private var recordSentence: Sentence?
-    private var recordListening = false
-    private var recordSession = 0
 
     private var advanceTask: Task<Void, Never>?
     private var toastTask: Task<Void, Never>?
@@ -170,6 +172,11 @@ final class AppModel: ObservableObject {
     private func prepareLocalState() {
         var loaded = storage.loadState()
         loaded.users = loaded.users.map { $0.normalized() }
+        // 防御：state.json 里的 currentUserId 指向不存在的用户时，回退到首个用户，避免整屏空白
+        if loaded.currentUserId != nil,
+           loaded.users.allSatisfy({ $0.id != loaded.currentUserId }) {
+            loaded.currentUserId = loaded.users.first?.id
+        }
         state = loaded
         migratePackVersionIfNeeded()
 
@@ -191,7 +198,12 @@ final class AppModel: ObservableObject {
             let data = AppStorage.shared.loadSentencePackData(name: "sentences")
             let ranges = data.flatMap { MsgPack.buildSentenceIndex($0) }
             BootTrace.mark("题库索引构建完成（后台线程）")
+            // 中文原句长度分档（94% 分位）：只取 zh 字段，结果缓存在本地，后续启动直接复用
+            let twoLineLimit = Self.resolveOralZhTwoLineLimit(data: data, ranges: ranges)
             await MainActor.run {
+                if self.oralZhTwoLineLimit != twoLineLimit {
+                    self.oralZhTwoLineLimit = twoLineLimit
+                }
                 if let data, let ranges, !ranges.isEmpty {
                     self.sentencePackData = data
                     self.sentenceRanges = ranges
@@ -210,6 +222,35 @@ final class AppModel: ObservableObject {
                 self.finishBoot()
             }
         }
+    }
+
+    /// 中文原句长度的 94% 分位：≤ 该字符数算普通长句（最多 2 行），> 该值为超长句（最多 3 行）。
+    /// 只解码 zh 字段（15000 句约几十毫秒，后台线程），结果按题库版本缓存在本地。
+    private static nonisolated func resolveOralZhTwoLineLimit(data: Data?, ranges: [Int: Range<Int>]?) -> Int {
+        let packVersion = AppState.currentPackVersion
+        if let cached = AppStorage.shared.loadZhLengthStats(packVersion: packVersion) {
+            return cached.twoLineLimit
+        }
+        guard let data, let ranges, !ranges.isEmpty else { return 45 }
+        var lengths: [Int] = []
+        lengths.reserveCapacity(ranges.count)
+        for range in ranges.values {
+            guard let zh = MsgPack.decodeZh(data, range: range) else { continue }
+            let body = zh.hasSuffix("。") ? zh.dropLast() : zh[...]
+            lengths.append(body.count)
+        }
+        guard !lengths.isEmpty else { return 45 }
+        lengths.sort()
+        let index = min(lengths.count - 1, Int(Double(lengths.count) * 0.94))
+        let limit = lengths[index]
+        AppStorage.shared.saveZhLengthStats(packVersion: packVersion, twoLineLimit: limit)
+        return limit
+    }
+
+    /// 是否属于「前 6% 的超长中文句」（此类句子允许最多 3 行，并收窄左右边距）。
+    func isSuperLongOralSentence(_ sentence: Sentence?) -> Bool {
+        guard let sentence else { return false }
+        return sentence.zhText.count > oralZhTwoLineLimit
     }
 
     /// 按需物化「当前练习真正要用的句子」：今日复习 / 错句（含最终复习）+ 从首个未完成句起的一段新句。
@@ -284,6 +325,10 @@ final class AppModel: ObservableObject {
 
         guard let user = currentUser else {
             showSetup = state.users.isEmpty
+            // 防御：currentUserId 指向不存在的用户时，回退到首个用户，避免整屏空白
+            if state.currentUserId != nil, !state.users.isEmpty {
+                state.currentUserId = state.users.first?.id
+            }
             return
         }
 
@@ -293,17 +338,12 @@ final class AppModel: ObservableObject {
             u.listenSessionSeq += 1
         }
 
+        let wasListening = user.phase == "listening"
         if oralFullyDone(user) {
             phase = .listening
             updateUser { $0.phase = "listening" }
-            // 启动即处于听力阶段：后台加载听力题库（与云端同步并行），加载完再渲染听力句
-            Task {
-                await reloadListeningPack()
-                await MainActor.run {
-                    guard self.phase == .listening, self.currentSentence == nil else { return }
-                    self.renderListenSentence()
-                }
-            }
+            // 仅「口语刚练完的第一次切换」时提示；已经在听力阶段的用户直接继续练
+            if !wasListening { showPhaseModal = true }
         } else {
             phase = .oral
             updateUser { $0.phase = "oral" }
@@ -606,6 +646,8 @@ final class AppModel: ObservableObject {
     /// 应用进入后台（用户退出到桌面/切走）：把本地暂存进度一次性提交云端。
     /// 也用于 App 被系统直接杀掉前的兜底（.inactive 阶段）。
     func handleEnterBackground() async {
+        // 退场前先把异步写入队列里的 state 落盘，避免上滑强杀丢最后几句进度
+        storage.flushState()
         guard Keys.hasSupabase, NetworkMonitor.shared.isOnline else { return }
         guard !cloudSync.dirtyUserIds.isEmpty else { return }
         let taskID = UIApplication.shared.beginBackgroundTask(withName: "cloud-push")
@@ -727,9 +769,8 @@ final class AppModel: ObservableObject {
         state.users[index] = value
         if isCurrent {
             phase = value.phase == "listening" && oralFullyDone(value) ? .listening : .oral
-            if phase == .listening && listenSentences.isEmpty {
-                Task { await loadListeningPack() }
-            }
+            // 听力题库未加载时 renderSentence 会先提示并异步补加载
+            if phase == .listening { renderSentence() }
             // 云端可能带来新的复习/错句：按需补齐题库窗口
             ensureSentenceWindow()
         }
@@ -741,11 +782,8 @@ final class AppModel: ObservableObject {
             pendingSyncRender = true
             return
         }
-        // 正在答题：不要换句打断用户
-        if isRecording || awaitingNext || isThinking {
-            needsRenderAfterBusy = true
-            return
-        }
+        // 正在答题：不换句打断用户（合并后的数据已通过 @Published 刷新界面，句子区维持当前句）
+        if isRecording || awaitingNext || isThinking { return }
         renderSentence()
         let summary = stats(value)
         showToast("已同步「\(value.name)」云端进度：完成 \(summary.done) 句")
@@ -766,20 +804,11 @@ final class AppModel: ObservableObject {
         if let user = currentUser {
             phase = user.phase == "listening" && oralFullyDone(user) ? .listening : .oral
         }
-        if phase == .listening && listenSentences.isEmpty {
-            // 切换到听力且题库未加载：懒加载（原版切换用户时会 ensureListening）
-            Task { await loadListeningPack() }
-        }
+        // 听力题库未加载时 renderSentence 会先提示「正在准备听力题库…」并异步补加载
         renderSentence()
         showDrawer = false
         // 启动时只同步了当时登录的用户，切换后立即同步目标用户的云端进度
         Task { await syncCurrentUserNow() }
-    }
-
-    private func loadListeningPack() async {
-        if let listen = storage.loadSentencePack(name: "listening") {
-            listenSentences = listen.sentences
-        }
     }
 
     func deleteCurrentUser() {
@@ -828,7 +857,7 @@ final class AppModel: ObservableObject {
         user.completed.keys.filter { $0 <= Self.totalOral }.count >= Self.totalOral
     }
 
-    /// 口语阶段真正练完：20000 句全部通过 **且** 错句二次复习（finalReview）全部完成。
+    /// 口语阶段真正练完：15000 句全部通过 **且** 错句二次复习（finalReview）全部完成。
     /// 只用 completed 数量判断会让「错句还没复习完」的用户被提前送进听力阶段。
     func oralFullyDone(_ user: User) -> Bool {
         guard allDone(user) else { return false }
@@ -845,7 +874,12 @@ final class AppModel: ObservableObject {
     // MARK: - 选句（口语）
 
     func renderSentence() {
-        needsRenderAfterBusy = false
+        // 相位切换模态框展示时，不覆盖其后的提示文案
+        if showPhaseModal { return }
+        // 正在答题/等待进入下一句时，不要换句打断用户（云端合并等外部刷新只更新数据，句子区维持当前句）
+        if isRecording || awaitingNext || isThinking { return }
+        // 自动进入下一句的等待窗口结束后，允许再次录音
+        isWaitingAdvance = false
         // 口语题库是按需加载（字节索引+滑动窗口）：每次渲染前确保要用的句子在内存
         ensureSentenceWindow()
         if phase == .listening {
@@ -863,11 +897,12 @@ final class AppModel: ObservableObject {
                 return
             }
             if let user = currentUser, oralFullyDone(user) {
-                hintText = "20000 句已全部通过，正在进入听力练习…"
-                Task { await enterListeningPhase() }
-            } else {
-                hintText = "暂无练习句子。"
+                // 全部句子已练完：显示相位模态框，等待用户确认进入听力
+                showPhaseModal = true
+                hintText = "口语句子已全部练完，准备进入听力练习"
+                return
             }
+            hintText = "暂无练习句子。"
             return
         }
         guard let user = currentUser else { return }
@@ -964,6 +999,26 @@ final class AppModel: ObservableObject {
         awaitingNext = false
         clearFeedback()
         showMarking = false
+        // 听力题库还在后台解析：不展示「暂无听力句子」的错误空态，等加载完成后再补渲染
+        if listenSentences.isEmpty {
+            currentSentence = nil
+            coversOn = false
+            hintText = "正在准备听力题库…"
+            guard !isLoadingListeningPack else { return }
+            isLoadingListeningPack = true
+            Task { [weak self] in
+                guard let self else { return }
+                await self.reloadListeningPack()
+                self.isLoadingListeningPack = false
+                guard self.phase == .listening, self.currentSentence == nil else { return }
+                if self.listenSentences.isEmpty {
+                    self.hintText = "听力题库加载失败，请重启 App"
+                } else {
+                    self.renderListenSentence()
+                }
+            }
+            return
+        }
         let sentence = nextListenSentence()
         currentSentence = sentence
         guard let user = currentUser else { return }
@@ -972,7 +1027,7 @@ final class AppModel: ObservableObject {
             coversOn = false
             hintText = ""
             if allListenDone(user) {
-                hintText = "12000 句听力已全部完成。"
+                hintText = "\(Self.totalListen) 句听力已全部完成。"
             } else {
                 hintText = "暂无听力句子。"
             }
@@ -1058,7 +1113,6 @@ final class AppModel: ObservableObject {
                                                              now: DateHelper.nowMillis())
             user.listenTomorrowReview = []
         }
-        user.lastBuiltSession = user.sessionSeq
         user.listenLastBuiltSession = user.listenSessionSeq
         user.listenLastSessionDate = today
     }
@@ -1075,8 +1129,16 @@ final class AppModel: ObservableObject {
         Task {
             let result = await TTSService.shared.speak(sentence.en, speechRate: speechRate)
             isPlaying = false
-            if !result.ok && result.reason == "missing-key" {
-                hintText = "语音合成失败：未配置豆包密钥"
+            if !result.ok {
+                switch result.reason {
+                case "cancelled":
+                    // 被「按下麦克风打断播放」取消：正常行为，不提示
+                    return
+                case "missing-key":
+                    hintText = "语音合成失败：未配置豆包密钥"
+                default:
+                    hintText = "语音播放失败，请重试"
+                }
                 return
             }
             guard phase == .listening else { return }
@@ -1089,12 +1151,17 @@ final class AppModel: ObservableObject {
     // MARK: - 录音（口语）
 
     func startRecording() {
-        guard currentSentence != nil, !isThinking else { return }
+        // 说对后的自动进句窗口内不接受新录音，避免录音过程中被换句
+        guard !isWaitingAdvance, currentSentence != nil, !isThinking else { return }
+        // 按下麦克风即打断正在播放的 TTS（原版行为），否则喇叭声音会被一起录进去
+        TTSService.shared.stop()
+        recordSentence = currentSentence
         // 先切 UI 状态（引擎已预热，开关是 O(1)），按下即出效果、立即开始采集
         isRecording = true
         clearFeedback()
         showMarking = false
         if !AudioService.shared.startRecording() {
+            recordSentence = nil
             isRecording = false
             showToast("麦克风不可用，请检查权限")
         }
@@ -1104,7 +1171,10 @@ final class AppModel: ObservableObject {
         guard isRecording else { return }
         isRecording = false
         let (samples, rate) = AudioService.shared.stopRecording()
-        guard let sentence = currentSentence else { return }
+        // 用按下时的句子快照判题：即使期间界面被刷新换句，也不会判到别的句子上
+        let sentence = recordSentence ?? currentSentence
+        recordSentence = nil
+        guard let sentence else { return }
         guard !samples.isEmpty else {
             hintText = "没听清，请再说一次"
             return
@@ -1125,9 +1195,12 @@ final class AppModel: ObservableObject {
 
     func startListeningRecording() {
         guard currentSentence != nil, !isThinking, !awaitingNext else { return }
+        TTSService.shared.stop()
+        recordSentence = currentSentence
         isRecording = true
         clearFeedback()
         if !AudioService.shared.startRecording() {
+            recordSentence = nil
             isRecording = false
             showToast("麦克风不可用，请检查权限")
         }
@@ -1137,7 +1210,9 @@ final class AppModel: ObservableObject {
         guard isRecording else { return }
         isRecording = false
         let (samples, rate) = AudioService.shared.stopRecording()
-        guard let sentence = currentSentence else { return }
+        let sentence = recordSentence ?? currentSentence
+        recordSentence = nil
+        guard let sentence else { return }
         guard !samples.isEmpty else {
             hintText = "没听清，请再说一次"
             return
@@ -1214,6 +1289,7 @@ final class AppModel: ObservableObject {
             altsText = sentence.alts.isEmpty ? "" : "也可以说：\(sentence.alts.joined(separator: "  /  "))"
             hintText = result.comment.isEmpty ? "意思正确" : result.comment
             advanceTask?.cancel()
+            isWaitingAdvance = true
             advanceTask = Task {
                 #if DEBUG
                 // 验样模式下延长停留，便于截图核对「说对=英语原句」
@@ -1223,7 +1299,10 @@ final class AppModel: ObservableObject {
                 let delay: UInt64 = 700_000_000
                 #endif
                 try? await Task.sleep(nanoseconds: delay)
-                if !Task.isCancelled { renderSentence() }
+                if !Task.isCancelled {
+                    isWaitingAdvance = false
+                    renderSentence()
+                }
             }
             return
         }
@@ -1377,58 +1456,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    // MARK: - 云同步（仅手动触发）
-
-    func manualSync() {
-        guard Keys.hasSupabase else {
-            showToast("云同步未配置")
-            return
-        }
-        guard var user = currentUser else {
-            showToast("请先添加用户再同步")
-            return
-        }
-        guard NetworkMonitor.shared.isOnline else {
-            showToast("未联网，请联网后再手动同步")
-            return
-        }
-        showToast("正在同步「\(user.name)」…")
-        Task {
-            var restored: Int?
-            switch await CloudService.shared.pull(name: user.name) {
-            case .found(let remote):
-                let before = user.completed.count + user.listenCompleted.count
-                user = CloudService.shared.merge(local: user, remote: remote)
-                restored = max(0, user.completed.count + user.listenCompleted.count - before)
-            case .failed:
-                showToast("同步失败：无法读取云端进度，请检查网络后重试")
-                return
-            case .absent:
-                break
-            }
-            replaceUser(user)
-
-            let newPhase: Phase = user.phase == "listening" ? .listening : .oral
-            if newPhase != phase {
-                phase = newPhase
-                if phase == .listening { await reloadListeningPack() }
-            }
-            persist()
-            renderSentence()
-
-            let pushed = await CloudService.shared.push(user: user)
-            CloudService.shared.flushLogs()
-
-            let summary = stats(user)
-            if pushed == nil {
-                showToast("同步失败，请检查网络后重试")
-            } else if let restored, restored > 0 {
-                showToast("已合并云端进度，新增 \(restored) 句，当前完成 \(summary.done) 句")
-            } else {
-                showToast("「\(user.name)」同步完成，当前完成 \(summary.done) 句")
-            }
-        }
-    }
+    // MARK: - 云同步（启动 / 切用户 / 退场自动触发，见 syncCloudInBackground / handleEnterBackground）
 }
 
 // MARK: - 手动录音分派（由 UI 调用）

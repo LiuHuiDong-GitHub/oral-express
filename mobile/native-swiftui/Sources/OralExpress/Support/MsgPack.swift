@@ -88,8 +88,34 @@ enum MsgPack {
         }
     }
 
-    private static func indexSentenceArray(_ reader: inout Reader) throws -> [Int: Range<Int>] {
-        let prefix = try reader.next()
+    /// 只取句子的中文原句（按长度分档用）：不物化 en / alts，避免全库解码的内存与耗时。
+    static func decodeZh(_ data: Data, range: Range<Int>) -> String? {
+        guard range.lowerBound >= 0, range.upperBound <= data.count, !range.isEmpty else { return nil }
+        return data.withUnsafeBytes { raw -> String? in
+            let slice = UnsafeRawBufferPointer(rebasing: raw[range])
+            var reader = Reader(bytes: slice)
+            guard let prefix = try? reader.next() else { return nil }
+            let count: Int
+            switch prefix {
+            case 0x80...0x8f: count = Int(prefix & 0x0f)
+            case 0xde: count = Int((try? reader.bigEndian(UInt16.self)) ?? 0)
+            default: return nil
+            }
+            for _ in 0..<count {
+                guard let keyValue = try? parseValue(&reader),
+                      case let .string(key) = keyValue else { return nil }
+                if key == "zh" {
+                    guard let value = try? parseValue(&reader),
+                          case let .string(text) = value else { return nil }
+                    return text
+                }
+                guard (try? skipValue(&reader)) != nil else { return nil }
+            }
+            return nil
+        }
+    }
+
+    private static func indexSentenceArray(_ reader: inout Reader) throws -> [Int: Range<Int>] {        let prefix = try reader.next()
         let count: Int
         switch prefix {
         case 0x90...0x9f: count = Int(prefix & 0x0f)

@@ -9,26 +9,11 @@ import UIKit
 
 extension AppModel {
 
-    // MARK: - 云同步状态（等价 updateCloudStatus + deviceInfo）
-
-    var cloudStatusText: String {
-        guard Keys.hasSupabase else { return "云同步(未配置)" }
-        return "云同步(已同步)"
-    }
-
-    private static var deviceLabel: String {
-#if canImport(UIKit)
-        return UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
-#else
-        return "本机"
-#endif
-    }
-
     // MARK: - 进入听力阶段
 
     func enterListeningPhase() async {
         guard var user = currentUser else { return }
-        loadingText = "正在准备 12000 句听力练习…"
+        loadingText = "正在准备 \(AppModel.totalListen) 句听力练习…"
         await reloadListeningPack()
         user.phase = "listening"
         replaceUser(user)
@@ -42,7 +27,7 @@ extension AppModel {
     }
 
     func reloadListeningPack() async {
-        // 懒加载：已就绪则直接复用；首次进入听力阶段才解析 12000 句，且放后台线程
+        // 懒加载：已就绪则直接复用；首次进入听力阶段才解析 10000 句，且放后台线程
         guard listenSentences.isEmpty else { return }
         let pack = await Task.detached(priority: .userInitiated) {
             AppStorage.shared.loadSentencePackFast(name: "listening")

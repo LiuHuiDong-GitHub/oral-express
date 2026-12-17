@@ -138,22 +138,23 @@ final class TTSService {
     // MARK: - 播放
 
     private func play(data: Data) async -> Bool {
-        await MainActor.run { [weak self] in
-            guard let self else { return }
+        let started = await MainActor.run { [weak self] () -> Bool in
+            guard let self else { return false }
             self.player?.stop()
             do {
                 let p = try AVAudioPlayer(data: data)
                 p.prepareToPlay()
                 self.player = p
-                p.play()
+                return p.play()
             } catch {
                 self.player = nil
+                return false
             }
         }
         // 按播放时长等待，最长 20 秒兜底。
         let duration = await MainActor.run { [weak self] in self?.player?.duration ?? 0 }
         let wait = duration > 0 ? min(duration + 0.2, 20) : 20
         try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-        return true
+        return started
     }
 }

@@ -386,8 +386,6 @@ enum Evaluator {
 
         let keys = zhChunks(zh)
         let aContent = zhContent(a)
-        let keyHit = keys.isEmpty ? 1.0 : Double(keys.filter { raw.contains($0) || aContent.contains(zhContent($0)) }.count) / Double(keys.count)
-
         let hasAntonymConfusion = antonyms.contains { x, y in
             let targetX = b.contains(x) && !b.contains(y)
             let targetY = b.contains(y) && !b.contains(x)

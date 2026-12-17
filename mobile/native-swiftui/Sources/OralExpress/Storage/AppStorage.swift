@@ -11,6 +11,8 @@ final class AppStorage {
     let documentsURL: URL
 
     private let fileManager = FileManager.default
+    /// state.json / cloud-sync.json 的写入在串列后台队列执行，避免在主线程阻塞 UI（state 约 900KB，每次作答都会持久化）。
+    private let writeQueue = DispatchQueue(label: "oralexpress.state-write", qos: .utility)
 
     private init() {
         self.documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -28,7 +30,19 @@ final class AppStorage {
         return normalized
     }
 
+    /// 持久化 state（异步：主线程立即返回，写入在后台串列队列按调用顺序执行）。
     func saveState(_ state: AppState) {
+        writeQueue.async { [weak self] in
+            self?.writeState(state)
+        }
+    }
+
+    /// 等待所有已提交的写入执行完毕（退场、杀进程前调用，保证最后一次进度落盘）。
+    func flushState() {
+        writeQueue.sync {}
+    }
+
+    private func writeState(_ state: AppState) {
         do {
             let encoder = JSONEncoder()
             encoder.outputFormatting = []
@@ -62,6 +76,31 @@ final class AppStorage {
     }
 
     // MARK: - 题库
+
+    /// 中文原句长度分布缓存（94% 分位阈值），按题库版本失效
+    struct ZhLengthStats: Codable {
+        var packVersion: Int
+        /// ≤ 该字符数算普通长句（最多 2 行）；> 该值为超长句（最多 3 行）
+        var twoLineLimit: Int
+    }
+
+    private var zhStatsURL: URL {
+        documentsURL.appendingPathComponent("zh-length-stats.json")
+    }
+
+    func loadZhLengthStats(packVersion: Int) -> ZhLengthStats? {
+        guard let data = try? Data(contentsOf: zhStatsURL),
+              let stats = try? JSONDecoder().decode(ZhLengthStats.self, from: data),
+              stats.packVersion == packVersion,
+              stats.twoLineLimit > 0 else { return nil }
+        return stats
+    }
+
+    func saveZhLengthStats(packVersion: Int, twoLineLimit: Int) {
+        let stats = ZhLengthStats(packVersion: packVersion, twoLineLimit: twoLineLimit)
+        guard let data = try? JSONEncoder().encode(stats) else { return }
+        try? data.write(to: zhStatsURL, options: .atomic)
+    }
 
     /// 慢路径：解析 Bundle 内的题库文件（MessagePack 为主，兼容旧的 JSON）。
     /// 仅在缓存缺失时使用，应在后台线程调用。
